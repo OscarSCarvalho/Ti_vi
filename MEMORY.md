@@ -4,39 +4,45 @@ Registro vivo do projeto. Atualize "Onde paramos" ao fechar cada bloco de trabal
 
 ## Onde paramos
 
-_Atualizado em 2026-12-27._
+_Atualizado em 2026-12-27, fim da sessão. Oscar pausou: "voltemos outro dia"._
 
 **Fase:** desenho e validação. O código de produção ainda não começou; o app web tem só a página inicial.
 
 **Pronto:**
-- Spec do produto (`docs/spec.md`) com as decisões do fotógrafo.
+- Spec do produto em `docs/spec.md` (só local, fora do git), com as decisões do fotógrafo e os links dos protótipos (§13).
 - Monorepo: `apps/web` (Next.js 16), `packages/shared` (regras e tipos), `spikes/rekognition`.
-- Spike do Rekognition: script do roteiro, ferramenta de gabarito (`pnpm spike:label`) e checagem (`pnpm spike:check`).
-- Protótipos publicados do participante, do fotógrafo e do admin (links abaixo).
-- `CLAUDE.md` com as regras de negócio.
+- Spike do Rekognition: script do roteiro, ferramenta de gabarito (`pnpm spike:label`) e checagem (`pnpm spike:check`). Ainda não rodou contra a AWS.
+- Três protótipos publicados (participante, fotógrafo, admin), com o código em `prototypes/`.
+- `CLAUDE.md` com as regras de negócio e de trabalho.
 
-**Bloqueado / esperando o Oscar:**
-- Spike: colocar fotos e selfies em `spikes/rekognition/data/`, marcar o gabarito e ajustar a política IAM no console (regra separada para `CreateCollection`, ver README do spike). Depois dizer "pode rodar".
+**Esperando o Oscar:**
+1. **Spike:** colocar fotos e selfies em `spikes/rekognition/data/`, marcar o gabarito (`pnpm spike:label teste`) e ajustar a política IAM no console (regra separada para `CreateCollection`, ver README do spike). Depois dizer "pode rodar".
+2. **Regras do admin:** confirmar as 4 regras propostas no protótipo do admin (diário abaixo) para entrarem na spec e no `CLAUDE.md`.
+3. **Repositório:** decidir se o GitHub fica público ou privado. Se ficar público, avaliar apagar a spec do histórico (ela existe nos commits até 8ec415e).
 
 **Ainda sem commit:** nada.
 
-**Fora do git (só local):** `docs/` (spec e chaves) e arquivos de dados. A spec continua em `docs/spec.md` no computador; ela existe no histórico do GitHub até o commit 8ec415e.
+**Fora do git (só local):** `docs/` (spec e arquivo de chaves) e arquivos de dados (imagens, planilhas, bancos, `data/`, `out/`).
 
-**Repositório:** https://github.com/OscarSCarvalho/Ti_vi (público), branch `main`.
+**Repositório:** https://github.com/OscarSCarvalho/Ti_vi (público por enquanto), branch `main`.
 
 ## Próximos passos
 
-1. Rodar o spike quando o Oscar disser "pode rodar": `spike:check` → informar chamadas e custo → esperar ok → roteiro do README → tabela de resultados → ok → cleanup → registrar na spec (§5 e §12 item 4).
-2. Remover o protótipo antigo `/prototype/participante` do Next (os protótipos válidos agora são os links publicados). Aguarda ok.
-3. Oscar confirmar as regras novas propostas no protótipo do admin (ver diário de 2026-12-27) para entrarem na spec.
-4. Pendências fora do código: `docs/spec.md` §12.
+1. Ao voltar: perguntar ao Oscar sobre os 3 itens de "Esperando o Oscar".
+2. Rodar o spike quando ele disser "pode rodar": `spike:check` → informar chamadas e custo → esperar ok → roteiro do README → tabela de resultados → ok → cleanup → registrar na spec (§5 e §12 item 4).
+3. Remover o protótipo antigo `/prototype/participante` do Next (os válidos são os links publicados). Aguarda ok.
+4. Depois do spike: começar o código real do piloto pelo fluxo do participante, seguindo o protótipo publicado.
+5. Pendências fora do código: `docs/spec.md` §12 (advogado de LGPD, evento piloto, contas, gateway).
 
 ## Protótipos
 
-- Participante (palco neon, variante C "pacote primeiro"): https://claude.ai/artifact/2GVy9w3uDQ2UcVkxXEgcLz
-- Fotógrafo (modo estúdio, computador primeiro): https://claude.ai/artifact/Btr9GLAzjKwQhwkHcjSdk7
-- Admin (console de operação): https://claude.ai/artifact/P5i1mpP9NoZ5fSsLmEKzkR
-- Os dois são privados: para mostrar a alguém, compartilhar pelo menu Share da página.
+Links privados do claude.ai (para mostrar a alguém, compartilhar pelo menu Share da página). Para alterar um protótipo, editar o arquivo em `prototypes/` e publicar de novo no mesmo link (passar o link como `url` ao publicar).
+
+| Protótipo | Link | Código |
+|---|---|---|
+| Participante (palco neon, variante C "pacote primeiro") | https://claude.ai/artifact/2GVy9w3uDQ2UcVkxXEgcLz | `prototypes/participante.html` |
+| Fotógrafo (modo estúdio, computador primeiro) | https://claude.ai/artifact/Btr9GLAzjKwQhwkHcjSdk7 | `prototypes/fotografo.html` |
+| Admin (console de operação) | https://claude.ai/artifact/P5i1mpP9NoZ5fSsLmEKzkR | `prototypes/admin.html` |
 
 ## Avisos
 
@@ -53,3 +59,4 @@ _Atualizado em 2026-12-27._
 - **2026-12-27** — Repositório publicado no GitHub (OscarSCarvalho/Ti_vi, público). Branch local renomeada de `master` para `main`.
 - **2026-12-27** — Protótipo do painel do admin publicado: pendências, métricas do piloto, eventos (criar, QR, convites), aprovação de fotógrafos, remoções, limiar de semelhança, financeiro e privacidade. Regras novas propostas, aguardando confirmação: evento só abre para busca com o aviso no ingresso confirmado pelo organizador; pacote do evento custa pelo menos o preço máximo da avulsa; recusa de fotógrafo com motivo enviado por e-mail; limiar inicial de 98%.
 - **2026-12-27** — `docs/` e arquivos de dados (imagens, planilhas, bancos, `data/`, `out/`) passaram para o `.gitignore`; a spec saiu do rastreamento do git e ficou só local.
+- **2026-12-27** — Fim da sessão. Código dos três protótipos copiado para `prototypes/`. Tudo commitado e enviado ao GitHub.

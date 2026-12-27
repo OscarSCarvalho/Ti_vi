@@ -1,0 +1,911 @@
+<title>eu_tivi Fotógrafo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: estúdio. Ferramenta de trabalho para computador: barra lateral + área de conteúdo; no celular, barra de abas embaixo. Neon só em ação principal e destaque. */
+:root {
+  --ink: #0c0c11;
+  --panel: #14131b;
+  --raise: #1c1a25;
+  --line: #2a2735;
+  --text: #f2eff6;
+  --muted: #9d96ad;
+  --neon-a: #ff3d7f;
+  --neon-b: #ff8a3d;
+  --ok: #3ddc97;
+  --warn: #ffc24b;
+  --danger: #ff6b6b;
+  --neon: linear-gradient(100deg, var(--neon-a), var(--neon-b));
+  --f-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--text); font: 15px/1.5 var(--f-body); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--neon-b); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3, p, figure { margin: 0; }
+img { display: block; max-width: 100%; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.eyebrow { font: 600 11px var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.display { font: 900 clamp(40px, 7vw, 76px)/.9 var(--f-display); text-transform: uppercase; text-wrap: balance; }
+.h1 { font: 800 clamp(28px, 4vw, 38px)/1 var(--f-display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+.h2 { font: 800 22px/1.05 var(--f-display); text-transform: uppercase; letter-spacing: .02em; }
+.neon-text { background: var(--neon); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mark { font: 900 22px var(--f-display); text-transform: lowercase; letter-spacing: .02em; white-space: nowrap; }
+.mark i { font-style: normal; color: var(--neon-a); }
+.mark em { font: 600 11px var(--f-body); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-left: 8px; }
+
+/* Botões */
+.btn { min-height: 44px; padding-inline: 18px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; white-space: nowrap; transition: transform .12s, opacity .2s, background .2s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn svg { width: 18px; height: 18px; }
+.primary { background: var(--neon); color: #160812; font-weight: 700; }
+.secondary { background: var(--raise); border: 1px solid var(--line); }
+.secondary:hover { border-color: #3a3648; }
+.danger { color: var(--danger); background: color-mix(in oklab, var(--danger) 10%, transparent); border: 1px solid color-mix(in oklab, var(--danger) 35%, transparent); }
+.link { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.lg { min-height: 52px; font-size: 16px; padding-inline: 24px; }
+
+/* Chips de status */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.c-open { color: var(--neon-b); background: color-mix(in oklab, var(--neon-b) 14%, transparent); }
+.c-sale { color: var(--ok); background: color-mix(in oklab, var(--ok) 13%, transparent); }
+.c-invite { color: var(--warn); background: color-mix(in oklab, var(--warn) 13%, transparent); }
+.c-closed { color: var(--muted); background: var(--raise); }
+.c-attn { color: var(--danger); background: color-mix(in oklab, var(--danger) 13%, transparent); }
+
+/* Formulários */
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > span { font-size: 13px; font-weight: 600; }
+.field input, .field select { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); padding-inline: 14px; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--neon-a); box-shadow: 0 0 0 3px color-mix(in oklab, var(--neon-a) 20%, transparent); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+.seg { display: inline-grid; grid-auto-flow: column; padding: 4px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.seg button { min-height: 36px; padding-inline: 14px; border-radius: 9px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--raise); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { min-height: 36px; padding-inline: 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; }
+.pick[aria-pressed="true"] { border-color: var(--neon-a); background: color-mix(in oklab, var(--neon-a) 14%, transparent); }
+.check { display: flex; gap: 12px; align-items: flex-start; }
+.check input { width: 20px; height: 20px; accent-color: var(--neon-a); margin: 2px 0 0; flex: none; }
+
+/* ── Área pública ───────────────────────────────────────────── */
+.pub-top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 24px; background: color-mix(in oklab, var(--ink) 85%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 24px; }
+@media (max-width: 640px) { .wrap, .pub-top { padding-inline: 16px; } }
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; padding-block: 56px 40px; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 28px; padding-block: 28px; } }
+.hero-copy { display: grid; gap: 22px; }
+.hero-copy .lead { font-size: 18px; color: var(--muted); max-width: 46ch; }
+.contact-sheet { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px; border-radius: 6px; background: #101016; border: 1px solid var(--line); transform: rotate(1.5deg); box-shadow: 0 30px 80px rgb(0 0 0 / .5); }
+.contact-sheet figure { position: relative; }
+.contact-sheet img { aspect-ratio: 4 / 3; object-fit: cover; }
+.contact-sheet figcaption { font: 400 9px var(--f-mono); color: var(--muted); margin-top: 3px; }
+.contact-sheet .loupe { position: absolute; inset: 0; border: 2px solid var(--neon-a); box-shadow: 0 0 18px var(--neon-a); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+.facts > div { padding: 22px 20px; display: grid; gap: 6px; }
+.facts > div + div { border-left: 1px solid var(--line); }
+.facts b { font: 900 46px/1 var(--f-display); }
+@media (max-width: 720px) { .facts { grid-template-columns: 1fr; } .facts > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+.how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-block: 40px 64px; }
+.how li { list-style: none; display: grid; gap: 8px; align-content: start; padding: 18px; border-radius: 16px; background: var(--panel); }
+.how .n { font: 500 12px var(--f-mono); color: var(--neon-b); }
+.how h3 { font-size: 16px; }
+.how p { font-size: 14px; color: var(--muted); }
+@media (max-width: 860px) { .how { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .how { grid-template-columns: 1fr; } }
+.how-wrap { padding: 0; margin: 0; }
+
+/* Cadastro */
+.wizard { max-width: 720px; margin: 0 auto; padding: 32px 24px 64px; display: grid; gap: 24px; }
+@media (max-width: 640px) { .wizard { padding-inline: 16px; } }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.steps li { list-style: none; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+.steps li::before { content: ""; height: 4px; border-radius: 4px; background: var(--line); }
+.steps li.done::before, .steps li.now::before { background: var(--neon); }
+.steps li.now { color: var(--text); font-weight: 600; }
+.steps ol { padding: 0; margin: 0; }
+.card { border-radius: 18px; background: var(--panel); border: 1px solid var(--line); padding: 22px; display: grid; gap: 18px; min-width: 0; }
+.samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.samples figure { position: relative; }
+.samples img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; width: 100%; }
+.samples .x { position: absolute; right: 6px; top: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgb(0 0 0 / .65); display: grid; place-items: center; }
+.samples .x svg { width: 14px; height: 14px; }
+.drop { display: grid; place-items: center; gap: 6px; text-align: center; padding: 18px; border-radius: 10px; border: 1.5px dashed var(--line); color: var(--muted); font-size: 13px; aspect-ratio: 4 / 3; cursor: pointer; }
+.drop:hover { border-color: var(--neon-a); color: var(--text); }
+.drop svg { width: 22px; height: 22px; }
+.terms { display: grid; gap: 12px; padding: 0; margin: 0; }
+.terms li { list-style: none; display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 14px; }
+.terms svg { width: 20px; height: 20px; color: var(--ok); }
+.wiz-actions { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.note { padding: 12px 14px; border-radius: 12px; background: color-mix(in oklab, var(--ok) 9%, transparent); border: 1px solid color-mix(in oklab, var(--ok) 25%, transparent); font-size: 14px; }
+.timeline { display: grid; gap: 0; padding: 0; margin: 0; }
+.timeline li { list-style: none; display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding-bottom: 22px; position: relative; }
+.timeline li::after { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+.timeline li:last-child::after { display: none; }
+.dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); background: var(--ink); }
+.dot svg { width: 14px; height: 14px; }
+.dot.done { background: var(--ok); border-color: var(--ok); color: #06140d; }
+.dot.now { border-color: var(--neon-b); box-shadow: 0 0 0 4px color-mix(in oklab, var(--neon-b) 20%, transparent); }
+.dot.now::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--neon-b); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+
+/* ── App ────────────────────────────────────────────────────── */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100%; }
+.side { position: sticky; top: env(safe-area-inset-top, 0px); height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 20px 14px; border-right: 1px solid var(--line); background: var(--panel); }
+.side .mark { padding: 4px 10px 18px; }
+.nav { display: grid; gap: 2px; }
+.nav button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: var(--muted); font-weight: 600; text-align: left; }
+.nav button svg { width: 19px; height: 19px; flex: none; }
+.nav button:hover { background: var(--raise); color: var(--text); }
+.nav button[aria-current="page"] { background: var(--raise); color: var(--text); box-shadow: inset 2px 0 0 var(--neon-a); }
+.nav .badge { margin-left: auto; min-width: 20px; height: 20px; padding-inline: 6px; border-radius: 99px; background: var(--danger); color: #1a0606; font: 600 11px/20px var(--f-mono); text-align: center; }
+.me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--raise); }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--neon); color: #160812; display: grid; place-items: center; font: 800 15px var(--f-display); flex: none; }
+.main { min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 56px; display: grid; gap: 24px; align-content: start; max-width: 1180px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.page-head > div { display: grid; gap: 6px; min-width: 0; }
+@media (max-width: 820px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: fixed; inset: auto 0 0 0; top: auto; height: auto; flex-direction: row; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); border-right: 0; border-top: 1px solid var(--line); z-index: 20; }
+  .side .mark, .side .me { display: none; }
+  .nav { grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  .nav button { flex-direction: column; gap: 3px; padding: 6px 2px; font-size: 11px; text-align: center; position: relative; }
+  .nav button[aria-current="page"] { box-shadow: inset 0 2px 0 var(--neon-a); }
+  .nav .badge { position: absolute; top: 2px; right: calc(50% - 22px); margin: 0; min-width: 16px; height: 16px; line-height: 16px; font-size: 10px; }
+  .main { padding-bottom: 110px; }
+}
+
+/* Indicadores */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { padding: 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); display: grid; gap: 6px; align-content: start; min-width: 0; }
+.kpi b { font: 800 30px/1.05 var(--f-display); letter-spacing: .01em; overflow-wrap: anywhere; }
+.kpi .sub { font-size: 12px; color: var(--muted); }
+.kpi.attn { border-color: color-mix(in oklab, var(--danger) 45%, transparent); }
+.kpi button { justify-self: start; margin-top: 4px; }
+
+/* Listas e linhas */
+.section { display: grid; gap: 12px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.rows { display: grid; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 16px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row.click { cursor: pointer; }
+.row.click:hover { background: var(--raise); }
+.row .thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; }
+.row .t { display: grid; gap: 2px; min-width: 0; }
+.row .t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .row { grid-template-columns: 52px minmax(0, 1fr); } .row .thumb { width: 52px; height: 40px; } .row .acts { grid-column: 1 / -1; justify-content: flex-start; } }
+.today { display: grid; grid-template-columns: 1.3fr 1fr; border-radius: 18px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); }
+.today .pic { position: relative; min-height: 220px; }
+.today .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.today .body { padding: 22px; display: grid; gap: 14px; align-content: center; }
+@media (max-width: 760px) { .today { grid-template-columns: 1fr; } .today .pic { min-height: 160px; } }
+.window { display: grid; gap: 6px; }
+.bar { height: 6px; border-radius: 6px; background: var(--raise); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 6px; background: var(--neon); transition: width .3s; }
+
+/* Evento */
+.ev-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; }
+@media (max-width: 640px) { .ev-head { grid-template-columns: 1fr; } }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs button { padding: 12px 14px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--neon-a); }
+.dropzone { display: grid; place-items: center; gap: 12px; text-align: center; padding: 36px 20px; border-radius: 18px; border: 2px dashed var(--line); background: var(--panel); transition: border-color .2s, background .2s; }
+.dropzone.over { border-color: var(--neon-a); background: color-mix(in oklab, var(--neon-a) 8%, var(--panel)); }
+.dropzone svg.big { width: 36px; height: 36px; color: var(--neon-b); }
+.dropzone .acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.pipeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) { .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stage { padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); display: grid; gap: 4px; min-width: 0; }
+.stage b { font: 800 28px/1 var(--f-display); }
+.stage.bad b { color: var(--danger); }
+.stage.good b { color: var(--ok); }
+.queue { display: grid; gap: 8px; }
+.qi { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; }
+.qi .bar { grid-column: 1 / -1; height: 4px; }
+.qi.bad { color: var(--danger); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.gallery figure { position: relative; }
+.gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.gallery .wm { position: absolute; inset: 0 0 auto; aspect-ratio: 4 / 3; border-radius: 10px; background-image: var(--wm); background-size: 150px 90px; pointer-events: none; }
+.gallery .faces { position: absolute; left: 6px; top: 6px; padding: 2px 7px; border-radius: 6px; background: rgb(0 0 0 / .7); font: 500 11px var(--f-mono); }
+.gallery .faces.zero { color: var(--warn); }
+.gallery figcaption { font: 400 11px var(--f-mono); color: var(--muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+input[type="range"] { width: 100%; accent-color: var(--neon-a); }
+.price-big { font: 900 54px/1 var(--f-display); }
+.preview-card { border-radius: 18px; padding: 18px; background: var(--ink); border: 1px solid var(--line); display: grid; gap: 12px; }
+.earn { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; }
+.earn b { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.earn .total { border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* Gráfico */
+.chart-card { position: relative; }
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .grid line { stroke: var(--line); stroke-width: 1; }
+.chart text { fill: var(--muted); font: 400 11px var(--f-mono); }
+.chart .lbl { fill: var(--text); font-weight: 500; }
+.chart .barm { fill: var(--neon-a); }
+.chart .hit { fill: transparent; cursor: crosshair; }
+.chart .hit:hover + .barm, .chart .barm.on { fill: var(--neon-b); }
+.tip { position: absolute; pointer-events: none; padding: 8px 10px; border-radius: 10px; background: var(--text); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; transform: translate(-50%, -110%); box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 600 11px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+td { padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td.num, th.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+
+/* Remoções */
+.req { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; padding: 18px; border-radius: 18px; background: var(--panel); border: 1px solid color-mix(in oklab, var(--danger) 35%, transparent); }
+.req .pic { position: relative; }
+.req img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; filter: saturate(.6); }
+.req .hidden-tag { position: absolute; left: 8px; top: 8px; }
+.req .body { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.req .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+@media (max-width: 640px) { .req { grid-template-columns: 1fr; } }
+
+/* Demonstração, modal, toast */
+.demo { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40; }
+@media (max-width: 820px) { .demo { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+.demo > button { padding: 10px 14px; border-radius: 99px; background: #ffe14d; color: #111; font: 600 12px var(--f-mono); box-shadow: 0 8px 24px rgb(0 0 0 / .5); border: 2px solid #111; }
+.demo-menu { position: absolute; right: 0; bottom: calc(100% + 8px); width: 250px; padding: 8px; border-radius: 16px; background: var(--raise); border: 1px solid var(--line); box-shadow: 0 20px 60px rgb(0 0 0 / .6); display: grid; gap: 2px; }
+.demo-menu button { padding: 9px 10px; border-radius: 10px; text-align: left; font-size: 14px; color: var(--muted); }
+.demo-menu button:hover { background: var(--panel); color: var(--text); }
+.demo-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+.scrim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgb(5 5 9 / .7); backdrop-filter: blur(4px); }
+.modal { width: min(480px, 100%); border-radius: 20px; padding: 24px; background: var(--raise); border: 1px solid var(--line); display: grid; gap: 16px; animation: pop .25s ease; }
+.modal .acts { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 60; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 12px; background: var(--text); color: var(--ink); font-weight: 600; box-shadow: 0 12px 30px rgb(0 0 0 / .45); animation: pop .25s ease; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+
+<div id="root"></div>
+<div class="demo"><div class="demo-menu" id="demoMenu" hidden></div><button data-a="demo" aria-expanded="false">Demonstração ▾</button></div>
+<div id="modal" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<input type="file" id="filePick" multiple accept="image/*" hidden>
+<input type="file" id="samplePick" multiple accept="image/*" hidden>
+
+<script>
+(() => {
+"use strict";
+
+// ── Dados fictícios ────────────────────────────────────────────
+const ME = { name: "Lu Andrade", first: "Lu", city: "São Paulo, SP" };
+const SHARE = 0.8;
+const RANGE = { min: 10, max: 30 };
+const EVENT_BUNDLE = 59;
+const EVENTS = [
+  { id: "workshop", name: "Workshop Luz & Sombra", date: "27 dez 2026", when: "Hoje, 10h–17h", venue: "Estúdio Exemplo · Pinheiros, SP", status: "open", kind: "day", seed: 3, photographers: 2 },
+  { id: "acustica", name: "Noite Acústica", date: "13 dez 2026", when: "13 dez, 19h", venue: "Arena Exemplo · São Paulo", status: "sale", kind: "show", seed: 11, until: "11 fev 2027", elapsed: 14, window: 60, photos: 486, faces: 2140, photographers: 3 },
+  { id: "verao", name: "Festival Verão Fictício", date: "17 jan 2027", when: "17 jan, 14h", venue: "Praia Exemplo · Santos, SP", status: "invite", kind: "show", seed: 21, org: "Produtora Exemplo", audience: "6.000 pessoas" },
+  { id: "conf", name: "Conferência Exemplo Tech", date: "29 jan 2027", when: "29 jan, 9h", venue: "Centro de Convenções Exemplo · SP", status: "invite", kind: "day", seed: 31, org: "Exemplo Eventos", audience: "1.200 pessoas" },
+  { id: "sarau", name: "Sarau de Inverno", date: "20 ago 2026", when: "20 ago", venue: "Casa Exemplo · Campinas, SP", status: "closed", kind: "show", seed: 41, photos: 212, sold: 64 },
+];
+// Fotos vendidas por dia na Noite Acústica (13 a 27 dez). Receita = sua parte.
+const SALES = [0, 37, 33, 21, 18, 14, 11, 9, 7, 6, 5, 4, 3, 3, 3].map((fotos, i) => ({ day: `${13 + i} dez`, fotos, pedidos: Math.round(fotos / 1.8), rev: Math.round(fotos * 11.2 * 100) / 100 }));
+const SOLD = SALES.reduce((n, s) => n + s.fotos, 0);
+const REVENUE = SALES.reduce((n, s) => n + s.rev, 0);
+const ORDERS = SALES.reduce((n, s) => n + s.pedidos, 0);
+const PENDING = 312.4;
+const PAYOUTS = [
+  { date: "27 dez", what: "Vendas por Pix de 26 dez", value: 33.6, status: "Agendado" },
+  { date: "26 dez", what: "Vendas por Pix de 25 dez", value: 38.4, status: "Pago" },
+  { date: "25 dez", what: "Vendas por Pix de 24 dez", value: 43.2, status: "Pago" },
+  { date: "24 dez", what: "Vendas por Pix de 23 dez", value: 52.8, status: "Pago" },
+  { date: "12 jan", what: "Vendas no cartão de 13 a 19 dez", value: PENDING - 33.6, status: "Agendado" },
+];
+const SPECIALTIES = ["Shows", "Festivais", "Corporativo", "Workshops", "Esportes", "Formaturas"];
+const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const int = (n) => n.toLocaleString("pt-BR");
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ── Ícones ─────────────────────────────────────────────────────
+const svg = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  home: svg('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>'),
+  cal: svg('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+  flag: svg('<path d="M4 22V4a1 1 0 0 1 1-1h11l-2 4 2 4H5"/>'),
+  wallet: svg('<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.2"/>'),
+  upload: svg('<path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'),
+  check: svg('<path d="M20 6 9 17l-5-5"/>', 2.6),
+  x: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+  back: svg('<path d="m15 18-6-6 6-6"/>'),
+  arrow: svg('<path d="M5 12h14m-6-6 6 6-6 6"/>'),
+  image: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  eye: svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+};
+
+// ── Fotos geradas (cenas sem rostos reais) ─────────────────────
+function rng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+const cache = new Map();
+function scene(kind, seed, w = 320, h = 240) {
+  const key = `${kind}-${seed}-${w}`;
+  if (cache.has(key)) return cache.get(key);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"), R = rng(seed + (kind === "day" ? 500 : 0));
+  const person = (x, y, s, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + s * 2.6, s * 1.8, s * 1.9, 0, 0, 7); g.fill(); };
+  if (kind === "show") {
+    const hue = 260 + R() * 120;
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, `hsl(${hue} 65% 18%)`); bg.addColorStop(1, "#050409");
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 4; i++) {
+      const x = w * R(), sp = w * (.15 + R() * .2), hh = hue + R() * 80 - 40, lg = g.createLinearGradient(0, 0, 0, h * .8);
+      lg.addColorStop(0, `hsla(${hh} 95% 70% / .45)`); lg.addColorStop(1, `hsla(${hh} 95% 60% / 0)`);
+      g.fillStyle = lg; g.beginPath(); g.moveTo(x - 3, 0); g.lineTo(x + 3, 0); g.lineTo(x + sp, h * .8); g.lineTo(x - sp, h * .8); g.fill();
+    }
+    for (let i = 0; i < 16; i++) { const x = R() * w, y = R() * h * .5, r = 3 + R() * 14, rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `hsla(${hue + R() * 100} 100% 75% / .5)`); rg.addColorStop(1, "hsla(0 0% 0% / 0)"); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.globalCompositeOperation = "source-over";
+    for (let row = 0; row < 3; row++) { const y = h * (.58 + row * .1), s = w * (.022 + row * .008); for (let x = -10; x < w + 20; x += s * 3.3) person(x + R() * s, y + R() * s, s, `hsl(${hue} 20% ${5 + row * 2}%)`); }
+    if (R() < .5) { const x = w * (.3 + R() * .4), s = w * .05; g.save(); g.shadowColor = `hsl(${hue + 40} 100% 70%)`; g.shadowBlur = 14; person(x, h * .55, s, `hsl(${hue} 25% 14%)`); g.restore(); }
+  } else {
+    const warm = 28 + R() * 14;
+    const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, `hsl(${warm} 45% 78%)`); bg.addColorStop(1, `hsl(${warm + 10} 25% 38%)`);
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const wx = w * (.05 + R() * .5);
+    g.fillStyle = "hsla(45 100% 96% / .55)"; g.fillRect(wx, h * .08, w * .28, h * .5);
+    g.fillStyle = `hsl(${warm} 20% 30%)`; g.fillRect(0, h * .78, w, h * .22);
+    const n = 3 + Math.floor(R() * 4);
+    for (let i = 0; i < n; i++) { const x = w * (.1 + R() * .8), s = w * (.035 + R() * .02); person(x, h * (.5 + R() * .12), s, `hsl(${warm} 18% ${16 + R() * 12}%)`); }
+    g.fillStyle = "hsla(0 0% 100% / .8)"; g.fillRect(w * (.75 + R() * .1), h * .2, w * .08, h * .12);
+  }
+  const vg = g.createRadialGradient(w / 2, h / 2, w * .3, w / 2, h / 2, w * .8); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)");
+  g.fillStyle = vg; g.fillRect(0, 0, w, h);
+  const url = c.toDataURL("image/jpeg", .8); cache.set(key, url); return url;
+}
+const evImg = (ev, i = 0, w = 320, h = 240) => scene(ev.kind, ev.seed + i, w, h);
+const WM = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="90"><text x="8" y="52" transform="rotate(-22 75 45)" fill="white" fill-opacity=".34" font-family="Arial, sans-serif" font-weight="700" font-size="12" letter-spacing="1">eu_tivi · prévia</text></svg>`;
+document.documentElement.style.setProperty("--wm", `url("data:image/svg+xml,${encodeURIComponent(WM)}")`);
+
+// ── Estado ─────────────────────────────────────────────────────
+const fresh = () => ({
+  view: "landing", step: 1, page: "inicio", eventId: "workshop", tab: "envio", demoOpen: false, modal: null, chartTable: false,
+  form: { type: "pf", name: ME.name, doc: "123.482.390-10", email: "lu.andrade@exemplo.com", phone: "(11) 98888-0000", city: ME.city, site: "@lu.andrade.foto", years: "5+", specs: new Set(["Shows", "Festivais"]), pixType: "CPF", pix: "123.482.390-10", t1: false, t2: false },
+  samples: [0, 1, 2, 3].map((i) => scene("show", 70 + i)),
+  invites: {}, price: 15,
+  upload: { items: [], running: false, concluded: false },
+  removals: [
+    { id: "r1", event: "acustica", img: 2, file: "LU_1312_0214.JPG", when: "26 dez, 14:12", status: "pending" },
+    { id: "r2", event: "acustica", img: 5, file: "LU_1312_0388.JPG", when: "27 dez, 09:40", status: "pending" },
+    { id: "r3", event: "acustica", img: 8, file: "LU_1312_0051.JPG", when: "20 dez, 22:05", status: "confirmed" },
+    { id: "r4", event: "acustica", img: 9, file: "LU_1312_0460.JPG", when: "18 dez, 11:30", status: "restored" },
+  ],
+});
+let S = fresh();
+const $ = (id) => document.getElementById(id);
+const ev = (id = S.eventId) => EVENTS.find((e) => e.id === id);
+const pendingRemovals = () => S.removals.filter((r) => r.status === "pending");
+const statusOf = (e) => (e.status === "invite" && S.invites[e.id]) || (e.id === "workshop" && S.upload.concluded ? "done" : e.status);
+const CHIP = {
+  open: '<span class="chip c-open">Envio aberto</span>', done: '<span class="chip c-sale">Envio concluído</span>',
+  sale: '<span class="chip c-sale">À venda</span>', invite: '<span class="chip c-invite">Convite</span>',
+  accepted: '<span class="chip c-sale">Convite aceito</span>', declined: '<span class="chip c-closed">Convite recusado</span>',
+  closed: '<span class="chip c-closed">Encerrado</span>',
+};
+
+// ── Área pública ───────────────────────────────────────────────
+const pubTop = (right) => `<header class="pub-top"><span class="mark">eu<i>_</i>tivi<em>Fotógrafos</em></span>${right || ""}</header>`;
+
+function landing() {
+  const shots = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => scene(i % 3 === 2 ? "day" : "show", 100 + i));
+  return `${pubTop(`<button class="btn secondary" data-a="enter">Já tenho conta</button>`)}
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Para fotógrafos de eventos</p>
+        <h1 class="display">Suas fotos chegam a <span class="neon-text">quem aparece nelas</span></h1>
+        <p class="lead">Você fotografa o evento e envia tudo no fim da noite. O público se encontra pela selfie e compra na hora. 80% de cada venda cai direto na sua conta.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn primary lg" data-a="start">Quero fotografar para o eu_tivi ${I.arrow}</button></div>
+      </div>
+      <div class="contact-sheet" aria-hidden="true">${shots.map((s, i) => `<figure><img src="${s}" alt="">${i === 4 ? '<span class="loupe"></span>' : ""}<figcaption>LU_1312_0${(214 + i * 37)}</figcaption></figure>`).join("")}</div>
+    </section>
+    <section class="facts">
+      <div><b class="neon-text">80%</b><span class="muted">de cada venda é seu, com repasse automático</span></div>
+      <div><b>0</b><span class="muted">abordagens na porta: o público se encontra pela selfie</span></div>
+      <div><b>60 dias</b><span class="muted">de vendas por evento, com aviso a quem aparece nas fotos</span></div>
+    </section>
+    <ol class="how">
+      <li><span class="n">1</span><h3>Cadastre-se</h3><p>Mande seu portfólio. A equipe analisa em até 2 dias úteis.</p></li>
+      <li><span class="n">2</span><h3>Aceite convites</h3><p>Organizadores parceiros chamam você para os eventos deles.</p></li>
+      <li><span class="n">3</span><h3>Envie as fotos</h3><p>Arraste o lote para o navegador. Prévia e marca d’água são automáticas.</p></li>
+      <li><span class="n">4</span><h3>Receba a cada venda</h3><p>Pix no dia seguinte, cartão em 30 dias, direto na sua conta.</p></li>
+    </ol>
+  </main>`;
+}
+
+const WIZ = ["Você", "Seu trabalho", "Recebimento", "Termos"];
+function wizard() {
+  const f = S.form, step = S.step;
+  const body = {
+    1: `<div class="card">
+          <div class="section-head"><h2 class="h2">Sobre você</h2><span class="small muted">Dados de exemplo preenchidos</span></div>
+          <div class="seg" role="group" aria-label="Tipo de cadastro"><button data-a="ftype" data-v="pf" aria-pressed="${f.type === "pf"}">Pessoa física</button><button data-a="ftype" data-v="pj" aria-pressed="${f.type === "pj"}">Empresa (CNPJ)</button></div>
+          <div class="grid2">
+            <label class="field"><span>Nome completo</span><input id="f-name" data-f="name" value="${esc(f.name)}" autocomplete="name"></label>
+            <label class="field"><span>${f.type === "pf" ? "CPF" : "CNPJ"}</span><input id="f-doc" data-f="doc" value="${esc(f.doc)}" inputmode="numeric"></label>
+            <label class="field"><span>E-mail</span><input id="f-email" data-f="email" value="${esc(f.email)}" type="email" autocomplete="email"></label>
+            <label class="field"><span>Celular</span><input id="f-phone" data-f="phone" value="${esc(f.phone)}" inputmode="tel" autocomplete="tel"></label>
+            <label class="field"><span>Cidade</span><input id="f-city" data-f="city" value="${esc(f.city)}"></label>
+          </div>
+        </div>`,
+    2: `<div class="card">
+          <h2 class="h2">Seu trabalho</h2>
+          <div class="grid2">
+            <label class="field"><span>Instagram ou site</span><input id="f-site" data-f="site" value="${esc(f.site)}"></label>
+            <label class="field"><span>Experiência com eventos</span><select id="f-years" data-f="years">${["Menos de 2 anos", "2 a 5 anos", "5+"].map((o) => `<option ${o === f.years ? "selected" : ""}>${o}</option>`).join("")}</select></label>
+          </div>
+          <div class="field"><span>Que eventos você fotografa?</span><div class="chips">${SPECIALTIES.map((s) => `<button class="pick" data-a="spec" data-v="${s}" aria-pressed="${f.specs.has(s)}">${s}</button>`).join("")}</div></div>
+          <div class="field"><span>Amostras do portfólio <span class="muted">(mínimo 3)</span></span>
+            <div class="samples">${S.samples.map((src, i) => `<figure><img src="${src}" alt="Amostra ${i + 1}"><button class="x" data-a="rmSample" data-v="${i}" aria-label="Remover amostra">${I.x}</button></figure>`).join("")}
+              <button class="drop" data-a="addSample">${I.plus}Adicionar fotos<span class="small">ficam só neste navegador</span></button></div>
+          </div>
+        </div>`,
+    3: `<div class="card">
+          <h2 class="h2">Onde você recebe</h2>
+          <div class="grid2">
+            <label class="field"><span>Tipo de chave Pix</span><select id="f-pixType" data-f="pixType">${["CPF", "CNPJ", "E-mail", "Celular", "Chave aleatória"].map((o) => `<option ${o === f.pixType ? "selected" : ""}>${o}</option>`).join("")}</select></label>
+            <label class="field"><span>Chave Pix</span><input id="f-pix" data-f="pix" value="${esc(f.pix)}"></label>
+          </div>
+          <p class="note">A cada venda, 80% vai direto para esta conta pelo gateway de pagamento. O eu_tivi não segura o seu dinheiro.</p>
+          <p class="small muted">A conta precisa estar no nome de ${esc(f.name || "quem faz o cadastro")}${f.type === "pj" ? " ou da empresa" : ""}.</p>
+        </div>`,
+    4: `<div class="card">
+          <h2 class="h2">Termos do fotógrafo</h2>
+          <ul class="terms">
+            ${["Você continua dono das suas fotos e dos originais.",
+               "O eu_tivi exibe prévias com marca d’água e vende suas fotos só nos eventos para os quais você foi credenciado.",
+               "Você recebe 80% de cada venda, com repasse automático para a sua conta.",
+               "As fotos ficam à venda por 60 dias após o evento. Depois disso, o reconhecimento facial do evento é apagado.",
+               "Quem aparece numa foto pode pedir a remoção. A foto some da busca na hora e você revisa o pedido.",
+               "Você fotografa conforme as regras de cada evento e responde pelos direitos de imagem."].map((t) => `<li>${I.check}<span>${t}</span></li>`).join("")}
+          </ul>
+          <label class="check"><input type="checkbox" id="f-t1" data-f="t1" ${f.t1 ? "checked" : ""}><span>Li e aceito os <u>termos do fotógrafo</u> e a <u>política de privacidade</u>.</span></label>
+          <label class="check"><input type="checkbox" id="f-t2" data-f="t2" ${f.t2 ? "checked" : ""}><span>Confirmo que vou enviar só fotos tiradas por mim, nos eventos para os quais fui convidado.</span></label>
+        </div>`,
+  }[step];
+  return `${pubTop(`<button class="btn secondary" data-a="toLanding">Sair</button>`)}
+  <main class="wizard">
+    <div style="display:grid;gap:8px"><p class="eyebrow">Cadastro de fotógrafo · etapa ${step} de 4</p><h1 class="h1">${["", "Vamos começar", "Mostre o seu olhar", "Como você recebe", "Último passo"][step]}</h1></div>
+    <ol class="steps" style="padding:0;margin:0">${WIZ.map((w, i) => `<li class="${i + 1 < step ? "done" : i + 1 === step ? "now" : ""}">${w}</li>`).join("")}</ol>
+    ${body}
+    <div class="wiz-actions">
+      ${step > 1 ? `<button class="btn secondary" data-a="wizBack">${I.back} Voltar</button>` : "<span></span>"}
+      <button class="btn primary" id="wizNext" data-a="wizNext" ${canNext() ? "" : "disabled"}>${step < 4 ? `Continuar ${I.arrow}` : "Enviar cadastro"}</button>
+    </div>
+  </main>`;
+}
+function canNext() {
+  const f = S.form;
+  if (S.step === 1) return [f.name, f.doc, f.email, f.phone, f.city].every((v) => v.trim());
+  if (S.step === 2) return f.specs.size > 0 && S.samples.length >= 3;
+  if (S.step === 3) return f.pix.trim().length > 3;
+  return f.t1 && f.t2;
+}
+
+function review() {
+  return `${pubTop(`<button class="btn secondary" data-a="toLanding">Sair</button>`)}
+  <main class="wizard">
+    <div style="display:grid;gap:8px"><p class="eyebrow">Cadastro enviado</p><h1 class="h1">Recebemos seu cadastro, ${esc(S.form.name.split(" ")[0] || "")}</h1><p class="muted">A equipe do eu_tivi analisa o portfólio e os dados. Você recebe a resposta por e-mail em ${esc(S.form.email)}.</p></div>
+    <div class="card">
+      <ol class="timeline">
+        <li><span class="dot done">${I.check}</span><div><b>Cadastro enviado</b><p class="small muted">Hoje, 14:32</p></div></li>
+        <li><span class="dot now"></span><div><b>Análise do portfólio</b><p class="small muted">Em até 2 dias úteis</p></div></li>
+        <li><span class="dot"></span><div><b>Aprovação e primeiros convites</b><p class="small muted">Você passa a receber convites de organizadores parceiros</p></div></li>
+      </ol>
+    </div>
+    <div class="wiz-actions"><span class="small muted">Na demonstração, dá para pular a espera.</span><button class="btn primary" data-a="approve">Simular aprovação ${I.arrow}</button></div>
+  </main>`;
+}
+
+// ── App ────────────────────────────────────────────────────────
+const NAV = [["inicio", "Início", I.home], ["eventos", "Eventos", I.cal], ["remocoes", "Remoções", I.flag], ["recebimentos", "Recebimentos", I.wallet]];
+function app() {
+  const nPend = pendingRemovals().length;
+  const page = { inicio, eventos, evento, remocoes, recebimentos }[S.page]();
+  return `<div class="app">
+    <aside class="side">
+      <span class="mark">eu<i>_</i>tivi</span>
+      <nav class="nav" aria-label="Seções">${NAV.map(([k, l, ic]) => `<button data-a="page" data-v="${k}" ${S.page === k || (k === "eventos" && S.page === "evento") ? 'aria-current="page"' : ""}>${ic}<span>${l}</span>${k === "remocoes" && nPend ? `<span class="badge">${nPend}</span>` : ""}</button>`).join("")}</nav>
+      <div class="me"><span class="avatar">${ME.first[0]}</span><div style="min-width:0"><b style="display:block">${ME.name}</b><span class="small muted">Fotógrafa aprovada</span></div></div>
+    </aside>
+    <main class="main">${page}</main>
+  </div>`;
+}
+
+function kpi(label, value, sub, extra = "") { return `<div class="kpi ${extra}"><span class="eyebrow">${label}</span><b>${value}</b><span class="sub">${sub}</span></div>`; }
+
+function inicio() {
+  const w = ev("workshop"), a = ev("acustica"), invites = EVENTS.filter((e) => e.status === "invite");
+  const nPend = pendingRemovals().length;
+  return `<div class="page-head"><div><p class="eyebrow">Domingo, 27 dez 2026</p><h1 class="h1">Olá, ${ME.first}</h1></div></div>
+  <div class="kpis">
+    ${kpi("Vendido em dezembro", brl(REVENUE), `${int(SOLD)} fotos · sua parte`)}
+    ${kpi("A receber", brl(PENDING), "próximo repasse amanhã")}
+    ${kpi("Fotos à venda", int(a.photos + (S.upload.concluded ? readyCount() : 0)), `em ${S.upload.concluded ? 2 : 1} evento${S.upload.concluded ? "s" : ""}`)}
+    <div class="kpi ${nPend ? "attn" : ""}"><span class="eyebrow">Pedidos de remoção</span><b>${nPend}</b><span class="sub">${nPend ? "fotos ocultas esperando sua revisão" : "nada pendente"}</span>${nPend ? `<button class="btn secondary" data-a="page" data-v="remocoes">Revisar</button>` : ""}</div>
+  </div>
+  <section class="section">
+    <div class="section-head"><h2 class="h2">Hoje</h2></div>
+    <div class="today">
+      <div class="pic"><img src="${evImg(w, 0, 640, 400)}" alt=""></div>
+      <div class="body">
+        ${CHIP[statusOf(w)]}
+        <div><h3 style="font-size:20px">${w.name}</h3><p class="muted">${w.when} · ${w.venue}</p></div>
+        <p class="small muted">${S.upload.concluded ? `${int(readyCount())} fotos enviadas. Os participantes já foram avisados.` : "Envie as fotos assim que terminar. Quanto antes elas entram, mais gente compra."}</p>
+        <button class="btn primary" data-a="openEvent" data-v="workshop" data-tab="envio">${I.upload} ${S.upload.concluded ? "Ver envio" : "Enviar fotos"}</button>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2 class="h2">Convites</h2><span class="small muted">Organizadores parceiros chamaram você</span></div>
+    <div class="rows">${invites.map(inviteRow).join("")}</div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2 class="h2">À venda</h2></div>
+    <div class="rows"><div class="row click" data-a="openEvent" data-v="acustica" data-tab="vendas">
+      <img class="thumb" src="${evImg(a)}" alt="">
+      <div class="t"><b>${a.name}</b><span class="small muted">${int(a.photos)} fotos · ${int(SOLD)} vendidas · ${brl(REVENUE)}</span>
+        <div class="window" style="margin-top:6px;max-width:360px"><div class="bar"><span style="width:${(a.elapsed / a.window) * 100}%"></span></div><span class="small muted">${a.window - a.elapsed} dias de venda restantes · até ${a.until}</span></div></div>
+      <div class="acts">${CHIP.sale}</div>
+    </div></div>
+  </section>`;
+}
+function inviteRow(e) {
+  const st = statusOf(e);
+  return `<div class="row"><img class="thumb" src="${evImg(e)}" alt=""><div class="t"><b>${e.name}</b><span class="small muted">${e.when} · ${e.venue} · ${e.org} · ${e.audience}</span></div>
+    <div class="acts">${st === "invite" ? `<button class="btn secondary" data-a="invite" data-v="${e.id}" data-r="declined">Recusar</button><button class="btn primary" data-a="invite" data-v="${e.id}" data-r="accepted">Aceitar</button>` : CHIP[st]}</div></div>`;
+}
+
+function eventos() {
+  return `<div class="page-head"><div><p class="eyebrow">Seus eventos</p><h1 class="h1">Eventos</h1></div></div>
+  <div class="rows">${EVENTS.map((e) => {
+    const st = statusOf(e);
+    const sub = e.status === "sale" ? `${int(e.photos)} fotos · venda até ${e.until}` : e.status === "closed" ? `${int(e.photos)} fotos · ${e.sold} vendidas · reconhecimento facial apagado` : e.status === "invite" ? `${e.org} · ${e.audience}` : S.upload.concluded ? `${int(readyCount())} fotos enviadas` : "Envio aberto hoje";
+    const clickable = ["open", "sale"].includes(e.status);
+    return `<div class="row ${clickable ? "click" : ""}" ${clickable ? `data-a="openEvent" data-v="${e.id}" data-tab="${e.status === "open" ? "envio" : "vendas"}"` : ""}>
+      <img class="thumb" src="${evImg(e)}" alt=""><div class="t"><b>${e.name}</b><span class="small muted">${e.date} · ${e.venue}</span><span class="small muted">${sub}</span></div>
+      <div class="acts">${st === "invite" ? `<button class="btn secondary" data-a="invite" data-v="${e.id}" data-r="declined">Recusar</button><button class="btn primary" data-a="invite" data-v="${e.id}" data-r="accepted">Aceitar</button>` : CHIP[st]}</div></div>`;
+  }).join("")}</div>`;
+}
+
+function evento() {
+  const e = ev(), tabs = e.id === "workshop" ? [["envio", "Envio"], ["precos", "Preços"]] : [["vendas", "Vendas"], ["precos", "Preços"]];
+  if (!tabs.some(([k]) => k === S.tab)) S.tab = tabs[0][0];
+  return `<div class="ev-head">
+      <div style="display:grid;gap:8px;min-width:0"><button class="link small" data-a="page" data-v="eventos" style="justify-self:start">${"← Eventos"}</button>
+        <h1 class="h1">${e.name}</h1><p class="muted">${e.when} · ${e.venue} · ${e.photographers} fotógrafos credenciados</p></div>
+      <div>${CHIP[statusOf(e)]}</div>
+    </div>
+    <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${S.tab === k}" data-a="tab" data-v="${k}">${l}</button>`).join("")}</div>
+    <div id="tabBody">${{ envio: envioTab, precos: precosTab, vendas: vendasTab }[S.tab]()}</div>`;
+}
+
+// Envio
+const STAGES = [["queued", "Na fila"], ["sending", "Enviando"], ["preview", "Gerando prévia"], ["faces", "Indexando rostos"], ["ready", "Pronta"]];
+const readyCount = () => S.upload.items.filter((i) => i.stage === "ready").length;
+function envioTab() {
+  const u = S.upload, items = u.items;
+  const count = (st) => items.filter((i) => i.stage === st).length;
+  const ready = items.filter((i) => i.stage === "ready"), bad = items.filter((i) => i.stage === "rejected");
+  const facesTotal = ready.reduce((n, i) => n + (i.faces || 0), 0), noFace = ready.filter((i) => i.faces === 0).length;
+  const active = items.filter((i) => ["sending", "preview", "faces"].includes(i.stage)).slice(0, 5);
+  const finished = items.length && !items.some((i) => ["queued", "sending", "preview", "faces"].includes(i.stage));
+  const pctDone = items.length ? Math.round(((ready.length + bad.length) / items.length) * 100) : 0;
+  return `<div class="section" id="up">
+    ${u.concluded ? `<div class="note"><b>Envio concluído.</b> ${int(ready.length)} fotos à venda e 37 participantes com alertas ativos foram avisados. Se enviar mais fotos, quem aparecer nelas recebe um novo aviso.</div>` : ""}
+    <div class="dropzone" id="dropzone">
+      ${I.upload.replace("<svg", '<svg class="big"')}
+      <div><b style="font-size:18px">Arraste as fotos do evento para cá</b><p class="small muted">JPG ou PNG, até 50 MB cada. Arquivos RAW e HEIC: exporte em JPG antes.</p></div>
+      <div class="acts"><button class="btn primary" data-a="simUpload" ${u.running ? "disabled" : ""}>${I.upload} Simular envio de 248 fotos</button><button class="btn secondary" data-a="pickFiles" ${u.running ? "disabled" : ""}>Escolher do computador</button></div>
+      <p class="small muted">Arquivos escolhidos ficam só neste navegador. Nada é enviado.</p>
+    </div>
+    ${items.length ? `
+    <div style="display:grid;gap:8px"><div class="section-head"><b>${finished ? "Lote processado" : "Processando lote"} · ${pctDone}%</b><span class="small muted mono">${int(ready.length + bad.length)} de ${int(items.length)} arquivos</span></div><div class="bar"><span style="width:${pctDone}%"></span></div></div>
+    <div class="pipeline">
+      <div class="stage"><span class="eyebrow">Na fila</span><b>${int(count("queued"))}</b></div>
+      <div class="stage"><span class="eyebrow">Em processamento</span><b>${int(count("sending") + count("preview") + count("faces"))}</b><span class="small muted">envio, prévia e rostos</span></div>
+      <div class="stage good"><span class="eyebrow">Prontas</span><b>${int(ready.length)}</b><span class="small muted">${int(facesTotal)} rostos indexados</span></div>
+      <div class="stage"><span class="eyebrow">Sem rosto</span><b>${int(noFace)}</b><span class="small muted">não aparecem na busca por selfie</span></div>
+      <div class="stage ${bad.length ? "bad" : ""}"><span class="eyebrow">Recusadas</span><b>${int(bad.length)}</b><span class="small muted">formato não aceito</span></div>
+    </div>
+    ${active.length ? `<div class="card queue">${active.map((i) => `<div class="qi"><span class="mono">${esc(i.name)}</span><span class="muted">${STAGES.find(([k]) => k === i.stage)[1]}</span><div class="bar"><span style="width:${i.progress}%"></span></div></div>`).join("")}</div>` : ""}
+    ${bad.length ? `<div class="card queue">${bad.slice(0, 4).map((i) => `<div class="qi bad"><span class="mono">${esc(i.name)}</span><span>${esc(i.reason)}</span></div>`).join("")}</div>` : ""}
+    ${ready.length ? `<div class="section-head"><h2 class="h2">Prontas para venda</h2><span class="small muted">Prévia de 1200 px com marca d’água. O original fica guardado e privado.</span></div>
+      <div class="gallery">${ready.slice(-24).reverse().map((i) => `<figure><img src="${i.src}" alt=""><span class="wm"></span><span class="faces ${i.faces === 0 ? "zero" : ""}">${i.faces === null ? "rostos: —" : `${i.faces} rosto${i.faces === 1 ? "" : "s"}`}</span><figcaption>${esc(i.name)}</figcaption></figure>`).join("")}</div>
+      ${ready.length > 24 ? `<p class="small muted">Mostrando as 24 mais recentes de ${int(ready.length)}.</p>` : ""}` : ""}
+    ${finished && !u.concluded ? `<div class="card" style="grid-template-columns:1fr auto;align-items:center"><div><b>Terminou de enviar?</b><p class="small muted">Ao concluir, avisamos os participantes que ativaram alertas e aparecem nas suas fotos.</p></div><button class="btn primary" data-a="askConclude">Concluir envio</button></div>` : ""}
+    ` : ""}
+  </div>`;
+}
+
+function priceBits(p) {
+  const you = p * SHARE;
+  return {
+    big: brl(p).replace(",00", ""),
+    hint: p > 20 ? "Acima da média dos fotógrafos deste evento (R$ 15). Preço alto vende menos fotos avulsas." : p < 12 ? "Abaixo da média dos fotógrafos deste evento (R$ 15)." : "Na média dos fotógrafos deste evento.",
+    earn: `<span>Participante paga</span><b>${brl(p)}</b><span class="muted">eu_tivi (20%)</span><b class="muted">− ${brl(p - you)}</b><span class="total">Você recebe por foto</span><b class="total" style="color:var(--ok)">${brl(you)}</b>`,
+  };
+}
+function precosTab() {
+  const p = S.price, e = ev(), b = priceBits(p);
+  return `<div class="split">
+    <div class="card">
+      <div><span class="eyebrow">Sua foto avulsa</span><div class="price-big" id="pBig" style="font-family:var(--f-display)">${b.big}</div></div>
+      <label class="field"><span>Preço por foto · faixa do evento ${brl(RANGE.min).replace(",00", "")} a ${brl(RANGE.max).replace(",00", "")}</span><input type="range" id="price" min="${RANGE.min}" max="${RANGE.max}" step="1" value="${p}"></label>
+      <p class="small muted" id="pHint">${b.hint}</p>
+      <div class="earn" id="pEarn">${b.earn}</div>
+    </div>
+    <div class="card">
+      <span class="eyebrow">Pacote do evento</span>
+      <div class="price-big" style="font-family:var(--f-display)">${brl(EVENT_BUNDLE).replace(",00", "")}</div>
+      <p class="small muted">O pacote “todas as minhas fotos do evento” reúne fotos de todos os fotógrafos. O preço é definido pelo eu_tivi para o evento inteiro, e cada fotógrafo recebe a parte proporcional às suas fotos no pacote.</p>
+      <div class="preview-card">
+        <span class="eyebrow">Como o participante vê</span>
+        <div style="display:flex;justify-content:space-between;align-items:end;gap:12px"><div><b>${e.name}</b><p class="small muted">Foto avulsa · alta resolução</p></div><b class="mono" id="pView">${brl(p)}</b></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function vendasTab() {
+  const e = ev(), best = SALES.reduce((m, s) => (s.rev > m.rev ? s : m), SALES[0]);
+  return `<div class="section">
+    <div class="kpis">
+      ${kpi("Sua receita", brl(REVENUE), "13 a 27 dez")}
+      ${kpi("Fotos vendidas", int(SOLD), `de ${int(e.photos)} enviadas`)}
+      ${kpi("Pedidos", int(ORDERS), "com pelo menos uma foto sua")}
+      ${kpi("Venda restante", `${e.window - e.elapsed} dias`, `busca aberta até ${e.until}`)}
+    </div>
+    <div class="card chart-card" id="chartCard">
+      <div class="section-head"><div><h2 class="h2">Sua receita por dia</h2><p class="small muted">O pico vem logo depois do envio, quando os participantes recebem o aviso.</p></div>
+        <button class="link small" data-a="chartTable">${S.chartTable ? "Ver gráfico" : "Ver como tabela"}</button></div>
+      ${S.chartTable ? salesTable() : chart(best)}
+      <div class="tip" id="tip" hidden></div>
+    </div>
+  </div>`;
+}
+function chart(best) {
+  const Wd = 640, Hd = 220, padL = 44, padB = 26, padT = 22, max = 450;
+  const iw = Wd - padL - 8, ih = Hd - padB - padT, bw = iw / SALES.length, bar = Math.max(6, bw - 8);
+  const y = (v) => padT + ih - (v / max) * ih;
+  const ticks = [0, 150, 300, 450];
+  return `<svg class="chart" viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Receita por dia de 13 a 27 de dezembro; maior valor ${brl(best.rev)} em ${best.day}">
+    <g class="grid">${ticks.map((t) => `<line x1="${padL}" x2="${Wd - 8}" y1="${y(t)}" y2="${y(t)}"/><text x="${padL - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join("")}</g>
+    ${SALES.map((s, i) => {
+      const x = padL + i * bw + (bw - bar) / 2, h = Math.max(0, (s.rev / max) * ih), top = padT + ih - h;
+      const shape = h > 0 ? `<path class="barm" d="M${x},${padT + ih} V${top + Math.min(4, h)} Q${x},${top} ${x + Math.min(4, bar / 2)},${top} H${x + bar - Math.min(4, bar / 2)} Q${x + bar},${top} ${x + bar},${top + Math.min(4, h)} V${padT + ih} Z"/>` : "";
+      return `<rect class="hit" x="${padL + i * bw}" y="${padT}" width="${bw}" height="${ih}" data-i="${i}"/>${shape}${i % 2 === 0 ? `<text x="${padL + i * bw + bw / 2}" y="${Hd - 8}" text-anchor="middle">${s.day.split(" ")[0]}</text>` : ""}`;
+    }).join("")}
+    <text class="lbl" x="${padL + SALES.indexOf(best) * bw + bw / 2}" y="${y(best.rev) - 8}" text-anchor="middle">${brl(best.rev)}</text>
+    <text x="${padL}" y="12">R$</text>
+  </svg>`;
+}
+function salesTable() {
+  return `<div class="tbl-wrap"><table><thead><tr><th>Dia</th><th class="num">Fotos</th><th class="num">Pedidos</th><th class="num">Sua receita</th></tr></thead><tbody>${SALES.map((s) => `<tr><td>${s.day}</td><td class="num">${s.fotos}</td><td class="num">${s.pedidos}</td><td class="num">${brl(s.rev)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function remocoes() {
+  const pend = pendingRemovals(), done = S.removals.filter((r) => r.status !== "pending");
+  const a = ev("acustica");
+  return `<div class="page-head"><div><p class="eyebrow">Privacidade</p><h1 class="h1">Pedidos de remoção</h1><p class="muted" style="max-width:62ch">Quando alguém que aparece numa foto pede a remoção, ela some da busca na hora. Confirme a remoção, ou restaure a foto se o pedido não fizer sentido (por exemplo, a pessoa não aparece nela).</p></div></div>
+  ${pend.length ? pend.map((r) => `<article class="req">
+      <div class="pic"><img src="${evImg(a, r.img, 440, 330)}" alt="Foto ${r.file}"><span class="chip c-attn hidden-tag">Oculta da busca</span></div>
+      <div class="body"><span class="eyebrow">${a.name}</span><h3 class="mono" style="font-size:16px">${r.file}</h3>
+        <p class="small muted">Pedido feito em ${r.when} por uma pessoa que aparece nesta foto.</p>
+        <p class="small">Sem revisão em 7 dias, a remoção é confirmada automaticamente.</p>
+        <div class="acts"><button class="btn danger" data-a="removal" data-v="${r.id}" data-r="confirmed">Confirmar remoção</button><button class="btn secondary" data-a="removal" data-v="${r.id}" data-r="restored">${I.eye} Restaurar foto</button></div></div>
+    </article>`).join("") : `<div class="note">Nenhum pedido pendente. Bom trabalho.</div>`}
+  <section class="section"><div class="section-head"><h2 class="h2">Histórico</h2></div>
+    <div class="rows">${done.map((r) => `<div class="row"><img class="thumb" src="${evImg(a, r.img)}" alt=""><div class="t"><b class="mono">${r.file}</b><span class="small muted">${a.name} · pedido em ${r.when}</span></div><div class="acts">${r.status === "confirmed" ? '<span class="chip c-closed">Removida</span>' : '<span class="chip c-sale">Restaurada</span>'}</div></div>`).join("")}</div>
+  </section>`;
+}
+
+function recebimentos() {
+  const paid = PAYOUTS.filter((p) => p.status === "Pago").reduce((n, p) => n + p.value, 0);
+  return `<div class="page-head"><div><p class="eyebrow">Dinheiro</p><h1 class="h1">Recebimentos</h1></div><span class="small muted">Pix · chave CPF ***.482.390-**</span></div>
+  <div class="kpis">
+    ${kpi("Vendido em dezembro", brl(REVENUE), "sua parte, 80% das vendas")}
+    ${kpi("Já recebido", brl(REVENUE - PENDING), "repasses concluídos")}
+    ${kpi("A receber", brl(PENDING), "Pix amanhã, cartão em 12 jan")}
+    ${kpi("Último repasse", brl(paid > 0 ? PAYOUTS.find((p) => p.status === "Pago").value : 0), "26 dez, por Pix")}
+  </div>
+  <div class="card"><div class="section-head"><h2 class="h2">Repasses</h2><span class="small muted">Prazos de exemplo; dependem do gateway de pagamento</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Origem</th><th class="num">Valor</th><th>Situação</th></tr></thead><tbody>
+      ${PAYOUTS.map((p) => `<tr><td>${p.date}</td><td>${p.what}</td><td class="num">${brl(p.value)}</td><td>${p.status === "Pago" ? '<span class="chip c-sale">Pago</span>' : '<span class="chip c-invite">Agendado</span>'}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+
+// ── Render ─────────────────────────────────────────────────────
+function render() {
+  $("root").innerHTML = { landing, cadastro: wizard, analise: review, app }[S.view]();
+  renderOverlays();
+  bindPage();
+}
+function renderOverlays() {
+  const m = $("demoMenu"); m.hidden = !S.demoOpen;
+  m.innerHTML = S.demoOpen ? DEMO.map(([label], i) => (label === "—" ? "<hr>" : `<button data-a="jump" data-v="${i}">${label}</button>`)).join("") : "";
+  document.querySelector(".demo > button").setAttribute("aria-expanded", S.demoOpen);
+  const md = $("modal"); md.hidden = !S.modal;
+  md.innerHTML = S.modal === "conclude" ? `<div class="scrim" data-a="closeModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" data-stop="1">
+      <h2 class="h2" id="mt">Concluir envio?</h2>
+      <p class="muted">${int(readyCount())} fotos entram à venda. Avisamos agora os participantes que ativaram alertas e aparecem nelas. Se você enviar mais fotos depois, quem aparecer nas novas recebe outro aviso.</p>
+      <div class="acts"><button class="btn secondary" data-a="closeModal">Continuar enviando</button><button class="btn primary" data-a="conclude">Concluir e avisar</button></div></div></div>` : "";
+}
+function refreshUpload() {
+  if (S.view !== "app" || S.page !== "evento" || S.tab !== "envio") return;
+  const body = $("tabBody"); if (body) { body.innerHTML = envioTab(); bindDrop(); }
+}
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2800); }
+function go(patch) { Object.assign(S, patch, { demoOpen: false }); const run = () => { render(); scrollTo(0, 0); }; if (document.startViewTransition && !reduce) document.startViewTransition(run); else run(); }
+
+// Liga comportamentos que dependem dos elementos da página atual.
+function bindPage() {
+  bindDrop();
+  const card = $("chartCard");
+  if (card && !S.chartTable) {
+    const tip = $("tip");
+    card.querySelectorAll(".hit").forEach((h) => {
+      const show = () => {
+        const s = SALES[h.dataset.i], r = h.getBoundingClientRect(), c = card.getBoundingClientRect();
+        tip.innerHTML = `${s.day} · ${brl(s.rev)}<br><span style="font-weight:400">${s.fotos} fotos · ${s.pedidos} pedidos</span>`;
+        tip.style.left = `${r.left - c.left + r.width / 2}px`; tip.style.top = `${r.top - c.top + 40}px`; tip.hidden = false;
+        card.querySelectorAll(".barm").forEach((b) => b.classList.remove("on"));
+        h.nextElementSibling?.classList?.contains("barm") && h.nextElementSibling.classList.add("on");
+      };
+      h.addEventListener("mouseenter", show); h.addEventListener("click", show);
+    });
+    card.querySelector("svg").addEventListener("mouseleave", () => { tip.hidden = true; card.querySelectorAll(".barm").forEach((b) => b.classList.remove("on")); });
+  }
+}
+function bindDrop() {
+  const dz = $("dropzone"); if (!dz) return;
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("over"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+  dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("over"); if (!S.upload.running) addRealFiles([...e.dataTransfer.files]); });
+}
+
+// ── Simulação do envio ─────────────────────────────────────────
+const ACCEPT = /\.(jpe?g|png)$/i;
+function queueItems(list) {
+  const u = S.upload; u.items.push(...list); u.running = true; u.concluded = false;
+  refreshUpload(); pump();
+}
+function simulateBatch() {
+  const w = ev("workshop"), R = rng(Date.now() % 1000), n = 248, list = [];
+  for (let i = 0; i < n; i++) {
+    const name = i === 37 ? `LU_2712_${String(i + 1).padStart(4, "0")}.CR3` : i === 151 ? `IMG_${4100 + i}.HEIC` : `LU_2712_${String(i + 1).padStart(4, "0")}.JPG`;
+    const faces = R() < .06 ? 0 : 1 + Math.floor(R() * R() * 9);
+    list.push({ name, src: evImg(w, i % 18), faces, stage: "queued", progress: 0, fast: true });
+  }
+  queueItems(list);
+}
+function addRealFiles(files) {
+  if (!files.length) return;
+  const list = files.map((f) => ({ name: f.name, file: f, src: null, faces: null, stage: "queued", progress: 0 }));
+  queueItems(list);
+}
+async function thumbFrom(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const c = document.createElement("canvas"), w = 320, h = Math.round((img.naturalHeight / img.naturalWidth) * w) || 240;
+    c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+    return c.toDataURL("image/jpeg", .8);
+  } finally { URL.revokeObjectURL(url); }
+}
+let pumping = false, dirty = false;
+function markDirty() { if (dirty) return; dirty = true; setTimeout(() => { dirty = false; refreshUpload(); }, 140); }
+async function processItem(it) {
+  if (!ACCEPT.test(it.name) || (it.file && !/^image\/(jpeg|png)$/.test(it.file.type))) {
+    it.stage = "rejected"; it.reason = /\.(cr2|cr3|nef|arw|raf|dng)$/i.test(it.name) ? "RAW: exporte em JPG" : /\.hei[cf]$/i.test(it.name) ? "HEIC: exporte em JPG" : "Formato não aceito";
+    markDirty(); return;
+  }
+  const speed = it.fast ? (reduce ? 5 : 1) : 1, wait = (ms) => new Promise((r) => setTimeout(r, ms / speed));
+  it.stage = "sending";
+  for (let p = 0; p <= 100; p += it.fast ? 34 : 20) { it.progress = p; markDirty(); await wait(it.fast ? 70 : 140); }
+  it.stage = "preview"; it.progress = 100; markDirty();
+  if (it.file) { try { it.src = await thumbFrom(it.file); } catch { it.stage = "rejected"; it.reason = "Não foi possível ler o arquivo"; markDirty(); return; } }
+  await wait(it.fast ? 90 : 300);
+  it.stage = "faces"; markDirty(); await wait(it.fast ? 110 : 400);
+  it.stage = "ready"; markDirty();
+}
+async function pump() {
+  if (pumping) return; pumping = true;
+  const next = () => S.upload.items.find((i) => i.stage === "queued");
+  const worker = async () => { let it; while ((it = next())) { it.stage = "sending"; await processItem(it); } };
+  await Promise.all(Array.from({ length: 16 }, worker));
+  pumping = false; S.upload.running = false; refreshUpload();
+}
+
+// ── Ações ──────────────────────────────────────────────────────
+const DEMO = [
+  ["Apresentação para fotógrafos", { view: "landing" }],
+  ["Cadastro", { view: "cadastro", step: 1 }],
+  ["Cadastro em análise", { view: "analise" }],
+  ["—"],
+  ["Início do painel", { view: "app", page: "inicio" }],
+  ["Evento de hoje · envio", { view: "app", page: "evento", eventId: "workshop", tab: "envio" }],
+  ["Evento · preços", { view: "app", page: "evento", eventId: "workshop", tab: "precos" }],
+  ["Evento à venda · vendas", { view: "app", page: "evento", eventId: "acustica", tab: "vendas" }],
+  ["Pedidos de remoção", { view: "app", page: "remocoes" }],
+  ["Recebimentos", { view: "app", page: "recebimentos" }],
+  ["—"],
+  ["Reiniciar demonstração", "reset"],
+];
+const A = {
+  demo() { S.demoOpen = !S.demoOpen; renderOverlays(); },
+  jump(i) { const target = DEMO[Number(i)][1]; if (target === "reset") { S = fresh(); go({}); } else go(target); },
+  start: () => go({ view: "cadastro", step: 1 }),
+  enter: () => go({ view: "app", page: "inicio" }),
+  toLanding: () => go({ view: "landing" }),
+  ftype(v) { S.form.type = v; S.form.doc = v === "pf" ? "123.482.390-10" : "45.123.678/0001-90"; render(); },
+  spec(v) { S.form.specs.has(v) ? S.form.specs.delete(v) : S.form.specs.add(v); render(); },
+  rmSample(i) { S.samples.splice(Number(i), 1); render(); },
+  addSample() { $("samplePick").click(); },
+  wizBack() { go({ step: S.step - 1 }); },
+  wizNext() { if (!canNext()) return; if (S.step < 4) go({ step: S.step + 1 }); else go({ view: "analise" }); },
+  approve() { go({ view: "app", page: "inicio" }); toast("Cadastro aprovado! Você já tem convites esperando."); },
+  page: (v) => go({ page: v }),
+  openEvent(v, el) { go({ page: "evento", eventId: v, tab: el.dataset.tab || "envio" }); },
+  tab(v) { S.tab = v; render(); },
+  invite(v, el) { S.invites[v] = el.dataset.r; render(); toast(el.dataset.r === "accepted" ? "Convite aceito. O evento aparece na sua agenda." : "Convite recusado."); },
+  simUpload: simulateBatch,
+  pickFiles() { $("filePick").click(); },
+  askConclude() { S.modal = "conclude"; renderOverlays(); },
+  closeModal() { S.modal = null; renderOverlays(); },
+  conclude() { S.modal = null; S.upload.concluded = true; render(); toast("Envio concluído. 37 participantes foram avisados."); },
+  chartTable() { S.chartTable = !S.chartTable; render(); },
+  removal(v, el) { const r = S.removals.find((x) => x.id === v); r.status = el.dataset.r; render(); toast(r.status === "confirmed" ? "Remoção confirmada. A foto não volta para a busca." : "Foto restaurada. Ela volta a aparecer na busca."); },
+};
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-a]");
+  if (!el || el.disabled) return;
+  if (el.dataset.a === "closeModal" && e.target.closest("[data-stop]") && el.classList.contains("scrim")) return;
+  const fn = A[el.dataset.a]; if (fn) { e.preventDefault(); fn(el.dataset.v, el); }
+  if (S.demoOpen && !e.target.closest(".demo")) { S.demoOpen = false; renderOverlays(); }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.f) { S.form[t.dataset.f] = t.type === "checkbox" ? t.checked : t.value; const b = $("wizNext"); if (b) b.disabled = !canNext(); }
+  if (t.id === "price") { S.price = Number(t.value); const b = priceBits(S.price); $("pBig").textContent = b.big; $("pHint").textContent = b.hint; $("pEarn").innerHTML = b.earn; $("pView").textContent = brl(S.price); }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.dataset.f && t.tagName === "SELECT") S.form[t.dataset.f] = t.value;
+  if (t.id === "filePick") { addRealFiles([...t.files]); t.value = ""; }
+  if (t.id === "samplePick") {
+    Promise.all([...t.files].filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type)).map(thumbFrom)).then((srcs) => { S.samples.push(...srcs); render(); });
+    t.value = "";
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (S.modal || S.demoOpen)) { S.modal = null; S.demoOpen = false; renderOverlays(); } });
+
+// Link direto para uma tela da demonstração: #cadastro, #painel, #envio, #precos, #vendas, #remocoes, #recebimentos.
+const HASH = { cadastro: 1, analise: 2, painel: 4, envio: 5, precos: 6, vendas: 7, remocoes: 8, recebimentos: 9 };
+const h = HASH[location.hash.slice(1)];
+if (h) Object.assign(S, DEMO[h][1]);
+render();
+})();
+</script>

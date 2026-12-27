@@ -1,0 +1,666 @@
+<title>eu_tivi Operação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: console de operação. Barra lateral + conteúdo denso; a fila "Precisa de você" abre a visão geral. Neon só em ação principal e destaque. */
+:root {
+  --ink: #0c0c11;
+  --panel: #14131b;
+  --raise: #1c1a25;
+  --line: #2a2735;
+  --text: #f2eff6;
+  --muted: #9d96ad;
+  --neon-a: #ff3d7f;
+  --neon-b: #ff8a3d;
+  --ok: #3ddc97;
+  --warn: #ffc24b;
+  --danger: #ff6b6b;
+  --neon: linear-gradient(100deg, var(--neon-a), var(--neon-b));
+  --f-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--text); font: 15px/1.5 var(--f-body); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--neon-b); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3, p, figure { margin: 0; }
+img { display: block; max-width: 100%; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.eyebrow { font: 600 11px var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.h1 { font: 800 clamp(28px, 4vw, 38px)/1 var(--f-display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+.h2 { font: 800 21px/1.05 var(--f-display); text-transform: uppercase; letter-spacing: .02em; }
+.mark { font: 900 22px var(--f-display); text-transform: lowercase; letter-spacing: .02em; white-space: nowrap; }
+.mark i { font-style: normal; color: var(--neon-a); }
+.mark em { display: block; font: 600 10px var(--f-body); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+.btn { min-height: 40px; padding-inline: 16px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; white-space: nowrap; transition: transform .12s, opacity .2s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn svg { width: 17px; height: 17px; }
+.primary { background: var(--neon); color: #160812; font-weight: 700; }
+.secondary { background: var(--raise); border: 1px solid var(--line); }
+.danger { color: var(--danger); background: color-mix(in oklab, var(--danger) 10%, transparent); border: 1px solid color-mix(in oklab, var(--danger) 35%, transparent); }
+.link { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.c-ok { color: var(--ok); background: color-mix(in oklab, var(--ok) 13%, transparent); }
+.c-warn { color: var(--warn); background: color-mix(in oklab, var(--warn) 13%, transparent); }
+.c-bad { color: var(--danger); background: color-mix(in oklab, var(--danger) 13%, transparent); }
+.c-open { color: var(--neon-b); background: color-mix(in oklab, var(--neon-b) 14%, transparent); }
+.c-off { color: var(--muted); background: var(--raise); }
+
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > span { font-size: 13px; font-weight: 600; }
+.field input, .field select { min-height: 44px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel); padding-inline: 13px; width: 100%; }
+.field input:focus, .field select:focus { outline: none; border-color: var(--neon-a); box-shadow: 0 0 0 3px color-mix(in oklab, var(--neon-a) 20%, transparent); }
+.field .help { font-size: 12px; color: var(--muted); }
+.field .err { font-size: 12px; color: var(--danger); }
+.cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+.check { display: flex; gap: 12px; align-items: flex-start; }
+.check input { width: 20px; height: 20px; accent-color: var(--neon-a); margin: 2px 0 0; flex: none; }
+input[type="range"] { width: 100%; accent-color: var(--neon-a); }
+
+/* App */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100%; }
+.side { position: sticky; top: env(safe-area-inset-top, 0px); height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 20px 14px; border-right: 1px solid var(--line); background: var(--panel); }
+.side .mark { padding: 4px 10px 18px; }
+.nav { display: grid; gap: 2px; }
+.nav button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: var(--muted); font-weight: 600; text-align: left; }
+.nav button svg { width: 19px; height: 19px; flex: none; }
+.nav button:hover { background: var(--raise); color: var(--text); }
+.nav button[aria-current="page"] { background: var(--raise); color: var(--text); box-shadow: inset 2px 0 0 var(--neon-a); }
+.nav .badge { margin-left: auto; min-width: 20px; height: 20px; padding-inline: 6px; border-radius: 99px; background: var(--warn); color: #1a1406; font: 600 11px/20px var(--f-mono); text-align: center; }
+.me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--raise); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--neon); color: #160812; display: grid; place-items: center; font: 800 15px var(--f-display); flex: none; }
+.main { min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 64px; display: grid; gap: 24px; align-content: start; max-width: 1200px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.page-head > div { display: grid; gap: 6px; min-width: 0; }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: fixed; inset: auto 0 0 0; top: auto; height: auto; flex-direction: row; padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); border-right: 0; border-top: 1px solid var(--line); z-index: 20; }
+  .side .mark, .side .me { display: none; }
+  .nav { grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  .nav button { flex-direction: column; gap: 2px; padding: 6px 0; font-size: 10px; text-align: center; position: relative; }
+  .nav button[aria-current="page"] { box-shadow: inset 0 2px 0 var(--neon-a); }
+  .nav .badge { position: absolute; top: 2px; right: calc(50% - 20px); margin: 0; min-width: 16px; height: 16px; line-height: 16px; font-size: 10px; padding-inline: 4px; }
+  .main { padding-bottom: 110px; }
+}
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1040px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { padding: 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); display: grid; gap: 6px; align-content: start; min-width: 0; }
+.kpi b { font: 800 30px/1.05 var(--f-display); overflow-wrap: anywhere; }
+.kpi .sub { font-size: 12px; color: var(--muted); }
+.section { display: grid; gap: 12px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.card { border-radius: 18px; background: var(--panel); border: 1px solid var(--line); padding: 20px; display: grid; gap: 16px; min-width: 0; }
+.rows { display: grid; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 16px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row.click { cursor: pointer; }
+.row.click:hover { background: var(--raise); }
+.row .thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; }
+.row .t { display: grid; gap: 2px; min-width: 0; }
+.row .t b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .row { grid-template-columns: auto minmax(0, 1fr); } .row .acts { grid-column: 1 / -1; justify-content: flex-start; } .row .thumb { width: 52px; height: 40px; } }
+.sev { width: 10px; height: 10px; border-radius: 50%; }
+.sev.warn { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+.sev.bad { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+.sev.info { background: var(--neon-b); }
+.bar { height: 6px; border-radius: 6px; background: var(--raise); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 6px; background: var(--neon); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs button { padding: 12px 14px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--neon-a); }
+.split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 600 11px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td.num, th.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+tfoot td { font-weight: 700; border-top: 1px solid var(--line); }
+.note { padding: 12px 14px; border-radius: 12px; font-size: 14px; background: color-mix(in oklab, var(--ok) 9%, transparent); border: 1px solid color-mix(in oklab, var(--ok) 25%, transparent); }
+.note.warn { background: color-mix(in oklab, var(--warn) 9%, transparent); border-color: color-mix(in oklab, var(--warn) 30%, transparent); }
+.note.bad { background: color-mix(in oklab, var(--danger) 9%, transparent); border-color: color-mix(in oklab, var(--danger) 30%, transparent); }
+
+/* Fotógrafo em análise */
+.applicant { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 900px) { .applicant { grid-template-columns: 1fr; } }
+.portfolio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.portfolio img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; font-size: 14px; margin: 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.ok-i, .warn-i { display: inline-flex; gap: 6px; align-items: center; }
+.ok-i svg, .warn-i svg { width: 15px; height: 15px; flex: none; }
+.ok-i { color: var(--ok); } .warn-i { color: var(--warn); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { padding: 2px 10px; border-radius: 99px; background: var(--raise); font-size: 13px; }
+
+/* QR */
+.qr-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; }
+.qr { width: 132px; height: 132px; border-radius: 10px; background: #fff; }
+@media (max-width: 560px) { .qr-card { grid-template-columns: 1fr; } }
+
+/* Gráfico */
+.chart-card { position: relative; }
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .grid line { stroke: var(--line); stroke-width: 1; }
+.chart text { fill: var(--muted); font: 400 11px var(--f-mono); }
+.chart .lbl { fill: var(--text); font-weight: 500; }
+.chart .shown { fill: var(--neon-a); }
+.chart .hidden-b { fill: #4a4458; }
+.chart .hit { fill: transparent; cursor: crosshair; }
+.chart .thr { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.tip { position: absolute; pointer-events: none; padding: 8px 10px; border-radius: 10px; background: var(--text); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; transform: translate(-50%, -110%); box-shadow: 0 8px 24px rgb(0 0 0 / .4); z-index: 5; }
+.impact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.impact > div { padding: 14px; border-radius: 14px; background: var(--ink); border: 1px solid var(--line); display: grid; gap: 4px; }
+.impact b { font: 800 24px/1 var(--f-display); }
+@media (max-width: 700px) { .impact { grid-template-columns: 1fr; } }
+
+/* Remoções */
+.req { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; padding: 16px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+.req img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; filter: saturate(.6); }
+.req .body { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.req .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+@media (max-width: 640px) { .req { grid-template-columns: 1fr; } }
+
+/* Demonstração, modal, toast */
+.demo { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40; }
+@media (max-width: 860px) { .demo { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); } }
+.demo > button { padding: 10px 14px; border-radius: 99px; background: #ffe14d; color: #111; font: 600 12px var(--f-mono); box-shadow: 0 8px 24px rgb(0 0 0 / .5); border: 2px solid #111; }
+.demo-menu { position: absolute; right: 0; bottom: calc(100% + 8px); width: 240px; padding: 8px; border-radius: 16px; background: var(--raise); border: 1px solid var(--line); box-shadow: 0 20px 60px rgb(0 0 0 / .6); display: grid; gap: 2px; }
+.demo-menu button { padding: 9px 10px; border-radius: 10px; text-align: left; font-size: 14px; color: var(--muted); }
+.demo-menu button:hover { background: var(--panel); color: var(--text); }
+.demo-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+.scrim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgb(5 5 9 / .7); backdrop-filter: blur(4px); }
+.modal { width: min(480px, 100%); border-radius: 20px; padding: 24px; background: var(--raise); border: 1px solid var(--line); display: grid; gap: 16px; animation: pop .25s ease; }
+.modal .acts { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); z-index: 60; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 16px; border-radius: 12px; background: var(--text); color: var(--ink); font-weight: 600; box-shadow: 0 12px 30px rgb(0 0 0 / .45); animation: pop .25s ease; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+
+<div id="root"></div>
+<div class="demo"><div class="demo-menu" id="demoMenu" hidden></div><button data-a="demo" aria-expanded="false">Demonstração ▾</button></div>
+<div id="modal" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+"use strict";
+
+// ── Dados fictícios (coerentes com os protótipos do participante e do fotógrafo) ──
+const COMMISSION = 0.2, MAX_WINDOW = 90, AUTO_CONFIRM_DAYS = 7;
+const brl = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const int = (n) => Math.round(n).toLocaleString("pt-BR");
+const pct = (n, d = 0) => (n * 100).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%";
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const PHOTOGRAPHERS = [
+  { id: "lu", name: "Lu Andrade", city: "São Paulo, SP", specs: ["Shows", "Festivais"], since: "out 2026", status: "approved" },
+  { id: "caio", name: "Caio Menezes", city: "São Paulo, SP", specs: ["Shows", "Corporativo"], since: "out 2026", status: "approved" },
+  { id: "rafa", name: "Rafa Tavares", city: "Santo André, SP", specs: ["Festivais", "Esportes"], since: "nov 2026", status: "approved" },
+  { id: "bia", name: "Bia Nogueira", city: "São Paulo, SP", type: "Pessoa física", doc: "CPF 318.***.***-07", specs: ["Workshops", "Corporativo"], years: "2 a 5 anos", site: "@bianogueira.foto", pix: "CPF · em nome de Bia Nogueira", pixOk: true, sent: "26 dez, 18:40", seed: 300, status: "review" },
+  { id: "diego", name: "Diego Ramos", city: "Campinas, SP", type: "Empresa (CNPJ)", doc: "CNPJ 41.***.***/0001-52", specs: ["Shows", "Esportes", "Festivais"], years: "5+", site: "drimagens.exemplo", pix: "E-mail · em nome de Marcos Ramos", pixOk: false, sent: "27 dez, 08:15", seed: 400, status: "review" },
+  { id: "ana", name: "Ana Prado", city: "Sorocaba, SP", specs: ["Formaturas"], since: "—", status: "rejected", reason: "Portfólio sem fotos de evento" },
+];
+const EVENTS = [
+  { id: "workshop", name: "Workshop Luz & Sombra", date: "27 dez 2026", start: "2026-12-27", venue: "Estúdio Exemplo · Pinheiros, SP", org: "Estúdio Exemplo", audience: 60, status: "live", kind: "day", seed: 3, avulsa: [10, 30], pacote: 49, window: 60, code: "LUZ27", consent: true, crew: { lu: "accepted", bia: "invited" }, photos: 0, until: "25 fev 2027" },
+  { id: "acustica", name: "Noite Acústica", date: "13 dez 2026", start: "2026-12-13", venue: "Arena Exemplo · São Paulo", org: "Arena Exemplo", audience: 1900, status: "sale", kind: "show", seed: 11, avulsa: [10, 30], pacote: 59, window: 60, code: "ACUST13", consent: true, crew: { lu: "accepted", caio: "accepted", rafa: "accepted" }, photos: 1284, until: "11 fev 2027", elapsed: 14,
+    funnel: { searchers: 1140, found: 1037, buyers: 412 }, gross: 9744, byPhotographer: { lu: 2436, caio: 4296, rafa: 3012 } },
+  { id: "verao", name: "Festival Verão Fictício", date: "17 jan 2027", start: "2027-01-17", venue: "Praia Exemplo · Santos, SP", org: "Produtora Exemplo", audience: 6000, status: "invites", kind: "show", seed: 21, avulsa: [10, 30], pacote: 69, window: 60, code: "VERAO27", consent: true, crew: { lu: "invited", caio: "accepted", rafa: "declined" } },
+  { id: "conf", name: "Conferência Exemplo Tech", date: "29 jan 2027", start: "2027-01-29", venue: "Centro de Convenções Exemplo · SP", org: "Exemplo Eventos", audience: 1200, status: "invites", kind: "day", seed: 31, avulsa: [10, 25], pacote: 49, window: 60, code: "CONF29", consent: false, crew: { lu: "invited" } },
+  { id: "sarau", name: "Sarau de Inverno", date: "20 ago 2026", start: "2026-08-20", venue: "Casa Exemplo · Campinas, SP", org: "Casa Exemplo", audience: 400, status: "closed", kind: "show", seed: 41, avulsa: [10, 30], pacote: 49, window: 60, code: "SARAU20", consent: true, crew: { lu: "accepted" }, photos: 212, deleted: "19 out 2026", gross: 820, byPhotographer: { lu: 820 } },
+];
+// Feedback "sou eu / não sou eu" por faixa de semelhança (Noite Acústica).
+const BANDS = [
+  { from: 95, to: 96, n: 210, notMe: .38 }, { from: 96, to: 97, n: 340, notMe: .14 }, { from: 97, to: 98, n: 520, notMe: .042 },
+  { from: 98, to: 99, n: 880, notMe: .009 }, { from: 99, to: 100, n: 1430, notMe: .001 },
+];
+
+// ── Ícones ─────────────────────────────────────────────────────
+const svg = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  pulse: svg('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
+  cal: svg('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+  cam: svg('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>'),
+  flag: svg('<path d="M4 22V4a1 1 0 0 1 1-1h11l-2 4 2 4H5"/>'),
+  money: svg('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>'),
+  shield: svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+  target: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  check: svg('<path d="M20 6 9 17l-5-5"/>', 2.6),
+  alert: svg('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'),
+  arrow: svg('<path d="M5 12h14m-6-6 6 6-6 6"/>'),
+  copy: svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+};
+
+// ── Imagens geradas (cenas sem rostos reais) ───────────────────
+function rng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+const cache = new Map();
+function scene(kind, seed, w = 320, h = 240) {
+  const key = `${kind}-${seed}-${w}x${h}`; if (cache.has(key)) return cache.get(key);
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"), R = rng(seed + (kind === "day" ? 500 : 0));
+  const person = (x, y, s, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + s * 2.6, s * 1.8, s * 1.9, 0, 0, 7); g.fill(); };
+  if (kind === "show") {
+    const hue = 260 + R() * 120, bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, `hsl(${hue} 65% 18%)`); bg.addColorStop(1, "#050409"); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 4; i++) { const x = w * R(), sp = w * (.15 + R() * .2), hh = hue + R() * 80 - 40, lg = g.createLinearGradient(0, 0, 0, h * .8); lg.addColorStop(0, `hsla(${hh} 95% 70% / .45)`); lg.addColorStop(1, `hsla(${hh} 95% 60% / 0)`); g.fillStyle = lg; g.beginPath(); g.moveTo(x - 3, 0); g.lineTo(x + 3, 0); g.lineTo(x + sp, h * .8); g.lineTo(x - sp, h * .8); g.fill(); }
+    for (let i = 0; i < 16; i++) { const x = R() * w, y = R() * h * .5, r = 3 + R() * 14, rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `hsla(${hue + R() * 100} 100% 75% / .5)`); rg.addColorStop(1, "hsla(0 0% 0% / 0)"); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.globalCompositeOperation = "source-over";
+    for (let row = 0; row < 3; row++) { const y = h * (.58 + row * .1), s = w * (.022 + row * .008); for (let x = -10; x < w + 20; x += s * 3.3) person(x + R() * s, y + R() * s, s, `hsl(${hue} 20% ${5 + row * 2}%)`); }
+  } else {
+    const warm = 28 + R() * 14, bg = g.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, `hsl(${warm} 45% 78%)`); bg.addColorStop(1, `hsl(${warm + 10} 25% 38%)`); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.fillStyle = "hsla(45 100% 96% / .55)"; g.fillRect(w * (.05 + R() * .5), h * .08, w * .28, h * .5);
+    g.fillStyle = `hsl(${warm} 20% 30%)`; g.fillRect(0, h * .78, w, h * .22);
+    for (let i = 0, n = 3 + Math.floor(R() * 4); i < n; i++) person(w * (.1 + R() * .8), h * (.5 + R() * .12), w * (.035 + R() * .02), `hsl(${warm} 18% ${16 + R() * 12}%)`);
+  }
+  const vg = g.createRadialGradient(w / 2, h / 2, w * .3, w / 2, h / 2, w * .8); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)"); g.fillStyle = vg; g.fillRect(0, 0, w, h);
+  const url = c.toDataURL("image/jpeg", .8); cache.set(key, url); return url;
+}
+const evImg = (e, i = 0, w = 320, h = 240) => scene(e.kind, e.seed + i, w, h);
+
+// ── Estado ─────────────────────────────────────────────────────
+const fresh = () => ({
+  page: "visao", eventId: "acustica", pTab: "review", applicantId: "bia", th: 98, chartTable: false, demoOpen: false, modal: null,
+  events: structuredClone(EVENTS), photographers: structuredClone(PHOTOGRAPHERS),
+  removals: [
+    { id: "r1", ph: "lu", file: "LU_1312_0214.JPG", event: "acustica", img: 2, daysLeft: 6, when: "26 dez, 14:12", status: "pending" },
+    { id: "r2", ph: "lu", file: "LU_1312_0388.JPG", event: "acustica", img: 5, daysLeft: 7, when: "27 dez, 09:40", status: "pending" },
+    { id: "r3", ph: "caio", file: "CM_1312_0102.JPG", event: "acustica", img: 7, daysLeft: 2, when: "22 dez, 23:51", status: "pending" },
+  ],
+  draft: { name: "", date: "", venue: "", org: "", audience: "", min: 10, max: 30, pacote: 59, window: 60, adult: true, consent: false },
+});
+let S = fresh();
+const $ = (id) => document.getElementById(id);
+const ev = (id = S.eventId) => S.events.find((e) => e.id === id);
+const ph = (id) => S.photographers.find((p) => p.id === id);
+const pendRem = () => S.removals.filter((r) => r.status === "pending");
+const reviewQ = () => S.photographers.filter((p) => p.status === "review");
+
+const EV_CHIP = {
+  live: '<span class="chip c-open">Acontecendo hoje</span>', sale: '<span class="chip c-ok">À venda</span>',
+  invites: '<span class="chip c-warn">Montando equipe</span>', closed: '<span class="chip c-off">Encerrado</span>', draft: '<span class="chip c-warn">Novo</span>',
+};
+const CREW = { accepted: '<span class="chip c-ok">Aceitou</span>', invited: '<span class="chip c-warn">Convidado</span>', declined: '<span class="chip c-off">Recusou</span>' };
+
+// ── Páginas ────────────────────────────────────────────────────
+const NAV = [["visao", "Visão geral", I.pulse], ["eventos", "Eventos", I.cal], ["fotografos", "Fotógrafos", I.cam], ["remocoes", "Remoções", I.flag], ["limiar", "Limiar", I.target], ["financeiro", "Financeiro", I.money], ["privacidade", "Privacidade", I.shield]];
+
+function shell(body) {
+  const badges = { fotografos: reviewQ().length, remocoes: pendRem().length };
+  const current = S.page === "evento" || S.page === "novo" ? "eventos" : S.page;
+  return `<div class="app"><aside class="side"><span class="mark">eu<i>_</i>tivi<em>Operação</em></span>
+    <nav class="nav" aria-label="Seções">${NAV.map(([k, l, ic]) => `<button data-a="page" data-v="${k}" ${current === k ? 'aria-current="page"' : ""}>${ic}<span>${l}</span>${badges[k] ? `<span class="badge">${badges[k]}</span>` : ""}</button>`).join("")}</nav>
+    <div class="me"><span class="avatar">O</span><div><b style="display:block">Oscar</b><span class="small muted">Admin</span></div></div></aside>
+    <main class="main">${body}</main></div>`;
+}
+const kpi = (label, value, sub) => `<div class="kpi"><span class="eyebrow">${label}</span><b>${value}</b><span class="sub">${sub}</span></div>`;
+
+function visao() {
+  const a = ev("acustica"), f = a.funnel, items = [];
+  const rq = reviewQ(); if (rq.length) items.push(["warn", `${rq.length} cadastro${rq.length > 1 ? "s" : ""} de fotógrafo em análise`, `O mais antigo chegou em ${rq[0].sent}. Prazo prometido: 2 dias úteis.`, "fotografos", "Analisar"]);
+  const pr = pendRem(); if (pr.length) { const min = Math.min(...pr.map((r) => r.daysLeft)); items.push([min <= 2 ? "bad" : "warn", `${pr.length} pedido${pr.length > 1 ? "s" : ""} de remoção sem revisão`, `O mais próximo é confirmado automaticamente em ${min} dia${min > 1 ? "s" : ""}.`, "remocoes", "Revisar"]); }
+  S.events.filter((e) => e.status !== "closed" && !e.consent).forEach((e) => items.push(["bad", `${e.name}: falta confirmar o aviso no ingresso`, "Sem a confirmação do organizador, o evento não pode ser aberto para busca.", "evento:" + e.id, "Abrir evento"]));
+  S.events.filter((e) => e.status === "invites").forEach((e) => { const acc = Object.values(e.crew).filter((s) => s === "accepted").length; if (acc < 2) items.push(["info", `${e.name}: ${acc} fotógrafo${acc === 1 ? "" : "s"} confirmado${acc === 1 ? "" : "s"}`, `${e.date} · público esperado de ${int(e.audience)} pessoas.`, "evento:" + e.id, "Convidar"]); });
+  return `<div class="page-head"><div><p class="eyebrow">Domingo, 27 dez 2026</p><h1 class="h1">Visão geral</h1></div><button class="btn primary" data-a="page" data-v="novo">${I.plus} Novo evento</button></div>
+  <section class="section"><div class="section-head"><h2 class="h2">Precisa de você</h2><span class="small muted">${items.length} ${items.length === 1 ? "item" : "itens"}</span></div>
+    <div class="rows">${items.length ? items.map(([sev, t, sub, target, cta]) => `<div class="row"><span class="sev ${sev}" aria-hidden="true"></span><div class="t"><b>${t}</b><span class="small muted">${sub}</span></div><div class="acts"><button class="btn secondary" data-a="goto" data-v="${target}">${cta}</button></div></div>`).join("") : `<div class="row"><span class="sev info"></span><div class="t"><b>Nada pendente</b></div></div>`}</div></section>
+  <section class="section"><div class="section-head"><h2 class="h2">Piloto · ${a.name}</h2><span class="small muted">métricas de sucesso da spec</span></div>
+    <div class="kpis">
+      ${kpi("Adesão", pct(f.searchers / a.audience), `${int(f.searchers)} de ${int(a.audience)} pessoas buscaram`)}
+      ${kpi("Acerto", pct(f.found / f.searchers), `${int(f.found)} buscas com “sou eu”`)}
+      ${kpi("Conversão", pct(f.buyers / f.searchers), `${int(f.buyers)} compradores`)}
+      ${kpi("Vendas brutas", brl(a.gross), `comissão eu_tivi ${brl(a.gross * COMMISSION)}`)}
+    </div></section>
+  <section class="section"><div class="section-head"><h2 class="h2">Eventos ativos</h2></div>
+    <div class="rows">${S.events.filter((e) => e.status !== "closed").map(eventRow).join("")}</div></section>`;
+}
+function eventRow(e) {
+  const acc = Object.values(e.crew).filter((s) => s === "accepted").length;
+  const sub = e.status === "sale" ? `${int(e.photos)} fotos · venda até ${e.until}` : e.status === "live" ? `Envio aberto · ${acc} fotógrafo${acc === 1 ? "" : "s"}` : `${acc} de ${Object.keys(e.crew).length} fotógrafos confirmados`;
+  return `<div class="row click" data-a="goto" data-v="evento:${e.id}"><img class="thumb" src="${evImg(e)}" alt=""><div class="t"><b>${esc(e.name)}</b><span class="small muted">${e.date} · ${esc(e.venue)}</span><span class="small muted">${sub}</span></div><div class="acts">${e.consent ? "" : '<span class="chip c-bad">Sem aviso no ingresso</span>'}${EV_CHIP[e.status]}</div></div>`;
+}
+
+function eventos() {
+  return `<div class="page-head"><div><p class="eyebrow">Agenda</p><h1 class="h1">Eventos</h1></div><button class="btn primary" data-a="page" data-v="novo">${I.plus} Novo evento</button></div>
+  <div class="rows">${S.events.map((e) => e.status === "closed"
+    ? `<div class="row click" data-a="goto" data-v="evento:${e.id}"><img class="thumb" src="${evImg(e)}" alt=""><div class="t"><b>${e.name}</b><span class="small muted">${e.date} · ${int(e.photos)} fotos · índice facial apagado em ${e.deleted}</span></div><div class="acts">${EV_CHIP.closed}</div></div>`
+    : eventRow(e)).join("")}</div>`;
+}
+
+function evento() {
+  const e = ev(), approved = S.photographers.filter((p) => p.status === "approved");
+  const link = `eutivi/e/${e.code}`;
+  const sold = e.byPhotographer || {};
+  return `<div class="page-head"><div><button class="link small" data-a="page" data-v="eventos" style="justify-self:start">← Eventos</button><h1 class="h1">${esc(e.name)}</h1><p class="muted">${e.date} · ${esc(e.venue)} · ${esc(e.org)} · ${int(e.audience || 0)} pessoas esperadas</p></div><div>${EV_CHIP[e.status]}</div></div>
+  ${e.consent ? "" : `<div class="note bad" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><span><b>Falta a confirmação do aviso no ingresso.</b> O organizador precisa avisar o público sobre o reconhecimento facial, com opção de recusa no local. Sem isso o evento não abre para busca.</span><button class="btn secondary" data-a="consent">Registrar confirmação</button></div>`}
+  <div class="split">
+    <div class="section">
+      <div class="card"><div class="section-head"><h2 class="h2">Equipe de fotógrafos</h2><span class="small muted">${e.status === "closed" ? "" : "Convide fotógrafos aprovados"}</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Fotógrafo</th><th>Convite</th>${e.byPhotographer ? '<th class="num">Vendas brutas</th><th class="num">Recebe (80%)</th>' : ""}<th></th></tr></thead><tbody>
+        ${approved.map((p) => { const st = e.crew[p.id]; return `<tr><td>${p.name}<div class="small muted">${p.specs.join(", ")}</div></td><td>${st ? CREW[st] : '<span class="muted small">—</span>'}</td>${e.byPhotographer ? `<td class="num">${sold[p.id] ? brl(sold[p.id]) : "—"}</td><td class="num">${sold[p.id] ? brl(sold[p.id] * (1 - COMMISSION)) : "—"}</td>` : ""}<td style="text-align:right">${!st && e.status !== "closed" ? `<button class="btn secondary" data-a="invite" data-v="${p.id}">Convidar</button>` : ""}</td></tr>`; }).join("")}
+        </tbody></table></div></div>
+      ${e.funnel ? `<div class="card"><h2 class="h2">Funil do evento</h2><div class="tbl-wrap"><table><tbody>
+        <tr><td>Público esperado</td><td class="num">${int(e.audience)}</td><td class="num muted">100%</td></tr>
+        <tr><td>Buscaram com selfie</td><td class="num">${int(e.funnel.searchers)}</td><td class="num muted">${pct(e.funnel.searchers / e.audience)}</td></tr>
+        <tr><td>Se encontraram (“sou eu”)</td><td class="num">${int(e.funnel.found)}</td><td class="num muted">${pct(e.funnel.found / e.audience)}</td></tr>
+        <tr><td>Compraram</td><td class="num">${int(e.funnel.buyers)}</td><td class="num muted">${pct(e.funnel.buyers / e.audience)}</td></tr>
+      </tbody></table></div></div>` : ""}
+    </div>
+    <div class="section">
+      <div class="card"><h2 class="h2">Acesso do público</h2>
+        <div class="qr-card"><canvas class="qr" id="qr" width="132" height="132" aria-label="QR code do evento (exemplo)"></canvas>
+          <div style="display:grid;gap:8px;min-width:0"><span class="eyebrow">Link do evento</span><code class="mono" style="overflow-wrap:anywhere">${link}</code>
+            <button class="btn secondary" data-a="copy" data-v="${link}" style="justify-self:start">${I.copy} Copiar link</button>
+            <p class="small muted">Único caminho até o evento: não existe lista pública.</p></div></div></div>
+      <div class="card"><h2 class="h2">Regras do evento</h2>
+        <dl class="facts">
+          <dt>Foto avulsa</dt><dd>${brl(e.avulsa[0])} a ${brl(e.avulsa[1])} (cada fotógrafo escolhe)</dd>
+          <dt>Pacote do evento</dt><dd>${brl(e.pacote)} · dividido pela proporção de fotos</dd>
+          <dt>Janela de busca</dt><dd>${e.window} dias${e.until ? ` · até ${e.until}` : ""}</dd>
+          <dt>Público</dt><dd>Maiores de 18</dd>
+          <dt>Aviso no ingresso</dt><dd>${e.consent ? `<span class="ok-i">${I.check} Confirmado pelo organizador</span>` : `<span class="warn-i">${I.alert} Pendente</span>`}</dd>
+          ${e.status === "sale" ? `<dt>Dias restantes</dt><dd><div class="bar" style="margin-top:8px"><span style="width:${(e.elapsed / e.window) * 100}%"></span></div><span class="small muted">${e.window - e.elapsed} de ${e.window} dias</span></dd>` : ""}
+        </dl></div>
+    </div>
+  </div>`;
+}
+
+function novo() {
+  const d = S.draft, errs = draftErrors();
+  return `<div class="page-head"><div><button class="link small" data-a="page" data-v="eventos" style="justify-self:start">← Eventos</button><h1 class="h1">Novo evento</h1><p class="muted">Depois de criar, você convida os fotógrafos e recebe o QR code.</p></div></div>
+  <div class="card"><h2 class="h2">Evento</h2>
+    <div class="cols" style="--n:2">
+      <label class="field"><span>Nome</span><input id="d-name" data-d="name" value="${esc(d.name)}" placeholder="Ex.: Festival de Inverno Exemplo"></label>
+      <label class="field"><span>Data</span><input id="d-date" data-d="date" type="date" value="${esc(d.date)}" min="2026-12-27"></label>
+      <label class="field"><span>Local</span><input id="d-venue" data-d="venue" value="${esc(d.venue)}" placeholder="Ex.: Arena Exemplo · São Paulo"></label>
+      <label class="field"><span>Organizador</span><input id="d-org" data-d="org" value="${esc(d.org)}" placeholder="Ex.: Produtora Exemplo"></label>
+      <label class="field"><span>Público esperado</span><input id="d-audience" data-d="audience" type="number" min="1" inputmode="numeric" value="${esc(d.audience)}" placeholder="Ex.: 1500"></label>
+    </div></div>
+  <div class="card"><h2 class="h2">Preços e janela</h2>
+    <div class="cols" style="--n:4">
+      <label class="field"><span>Avulsa mínima (R$)</span><input id="d-min" data-d="min" type="number" min="1" value="${d.min}"></label>
+      <label class="field"><span>Avulsa máxima (R$)</span><input id="d-max" data-d="max" type="number" min="1" value="${d.max}"></label>
+      <label class="field"><span>Pacote do evento (R$)</span><input id="d-pacote" data-d="pacote" type="number" min="1" value="${d.pacote}"><span class="help">Definido pelo eu_tivi, igual para todo o evento</span></label>
+      <label class="field"><span>Janela de busca (dias)</span><input id="d-window" data-d="window" type="number" min="1" max="${MAX_WINDOW}" value="${d.window}"><span class="help">Padrão 60, máximo ${MAX_WINDOW}</span></label>
+    </div>
+    <div id="d-errs">${errs.map((e) => `<p class="field err">${e}</p>`).join("")}</div></div>
+  <div class="card"><h2 class="h2">Privacidade</h2>
+    <label class="check"><input type="checkbox" id="d-adult" data-d="adult" ${d.adult ? "checked" : ""}><span>Evento só para maiores de 18 anos</span></label>
+    <div id="d-minor">${d.adult ? "" : `<p class="note bad">Eventos com público menor de idade exigem uma decisão específica (LGPD, art. 14) antes de serem aceitos. Por enquanto o eu_tivi só abre eventos 18+.</p>`}</div>
+    <label class="check"><input type="checkbox" id="d-consent" data-d="consent" ${d.consent ? "checked" : ""}><span>O organizador confirmou que vai avisar o público sobre o reconhecimento facial no ingresso, com opção de recusa no local. <span class="muted">(Pode ser confirmado depois, mas sem isso o evento não abre para busca.)</span></span></label>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn secondary" data-a="page" data-v="eventos">Cancelar</button><button class="btn primary" id="d-save" data-a="create" ${canCreate() ? "" : "disabled"}>Criar evento ${I.arrow}</button></div>`;
+}
+function draftErrors() {
+  const d = S.draft, out = [], mn = Number(d.min), mx = Number(d.max), pc = Number(d.pacote), w = Number(d.window);
+  if (mn > mx) out.push("A avulsa mínima não pode ser maior que a máxima.");
+  if (pc < mx) out.push("O pacote precisa custar pelo menos o preço máximo de uma foto avulsa.");
+  if (w < 1 || w > MAX_WINDOW) out.push(`A janela de busca vai de 1 a ${MAX_WINDOW} dias.`);
+  return out;
+}
+const canCreate = () => { const d = S.draft; return d.name.trim() && d.date && d.venue.trim() && d.org.trim() && Number(d.audience) > 0 && d.adult && !draftErrors().length; };
+
+function fotografos() {
+  const tabs = [["review", `Em análise (${reviewQ().length})`], ["approved", "Aprovados"], ["rejected", "Recusados"]];
+  let body;
+  if (S.pTab === "review") {
+    const q = reviewQ(), cur = q.find((p) => p.id === S.applicantId) || q[0];
+    body = !cur ? `<div class="note">Nenhum cadastro esperando análise.</div>` : `
+      ${q.length > 1 ? `<div class="tabs" role="tablist" style="border:0">${q.map((p) => `<button role="tab" aria-selected="${p.id === cur.id}" data-a="applicant" data-v="${p.id}">${p.name}</button>`).join("")}</div>` : ""}
+      <div class="applicant">
+        <div class="card"><div class="section-head"><h2 class="h2">Portfólio</h2><a class="link small" href="#" onclick="return false">${esc(cur.site)}</a></div>
+          <div class="portfolio">${[0, 1, 2, 3].map((i) => `<img src="${scene(i % 2 ? "day" : "show", cur.seed + i, 400, 300)}" alt="Amostra ${i + 1} de ${cur.name}">`).join("")}</div></div>
+        <div class="card"><div><span class="eyebrow">Enviado em ${cur.sent}</span><h2 class="h2" style="margin-top:6px">${cur.name}</h2></div>
+          <dl class="facts">
+            <dt>Cidade</dt><dd>${cur.city}</dd><dt>Tipo</dt><dd>${cur.type}</dd><dt>Documento</dt><dd class="mono">${cur.doc}</dd>
+            <dt>Experiência</dt><dd>${cur.years}</dd><dt>Eventos</dt><dd><div class="pills">${cur.specs.map((s) => `<span class="pill">${s}</span>`).join("")}</div></dd>
+            <dt>Recebimento</dt><dd>${cur.pix}<br>${cur.pixOk ? `<span class="ok-i small">${I.check} Titular confere com o cadastro</span>` : `<span class="warn-i small">${I.alert} Titular diferente do cadastro: a chave precisa estar no nome dele ou da empresa</span>`}</dd>
+            <dt>Termos</dt><dd><span class="ok-i small">${I.check} Aceitos em ${cur.sent}</span></dd>
+          </dl>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button class="btn danger" data-a="askReject" data-v="${cur.id}">Recusar</button><button class="btn primary" data-a="approve" data-v="${cur.id}">${I.check} Aprovar</button></div>
+        </div>
+      </div>`;
+  } else {
+    const list = S.photographers.filter((p) => p.status === S.pTab);
+    body = `<div class="rows">${list.map((p) => `<div class="row"><span class="avatar">${p.name[0]}</span><div class="t"><b>${p.name}</b><span class="small muted">${p.city} · ${p.specs.join(", ")}${p.reason ? ` · motivo: ${p.reason}` : ""}</span></div><div class="acts">${p.status === "approved" ? `<span class="small muted">desde ${p.since}</span>` : '<span class="chip c-off">Recusado</span>'}</div></div>`).join("") || '<div class="row"><span></span><div class="t muted">Ninguém aqui.</div></div>'}</div>`;
+  }
+  return `<div class="page-head"><div><p class="eyebrow">Equipe</p><h1 class="h1">Fotógrafos</h1><p class="muted">Só fotógrafos aprovados recebem convites. Prazo de análise prometido: 2 dias úteis.</p></div></div>
+  <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${S.pTab === k}" data-a="pTab" data-v="${k}">${l}</button>`).join("")}</div>${body}`;
+}
+
+function remocoes() {
+  const pend = pendRem().sort((a, b) => a.daysLeft - b.daysLeft), done = S.removals.filter((r) => r.status !== "pending");
+  return `<div class="page-head"><div><p class="eyebrow">Moderação</p><h1 class="h1">Pedidos de remoção</h1><p class="muted" style="max-width:66ch">Toda foto com pedido já está oculta da busca. Fotógrafo ou admin confirma ou restaura; sem revisão em ${AUTO_CONFIRM_DAYS} dias, a remoção é confirmada automaticamente.</p></div></div>
+  ${pend.length ? pend.map((r) => { const e = ev(r.event); return `<article class="req"><img src="${evImg(e, r.img, 400, 300)}" alt="Foto ${r.file}">
+    <div class="body"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip c-bad">Oculta da busca</span><span class="chip ${r.daysLeft <= 2 ? "c-bad" : "c-warn"}">confirma sozinha em ${r.daysLeft} dia${r.daysLeft > 1 ? "s" : ""}</span></div>
+      <h3 class="mono" style="font-size:16px">${r.file}</h3><p class="small muted">${e.name} · foto de ${ph(r.ph).name} · pedido em ${r.when}</p>
+      <div class="acts"><button class="btn danger" data-a="removal" data-v="${r.id}" data-r="confirmed">Confirmar remoção</button><button class="btn secondary" data-a="removal" data-v="${r.id}" data-r="restored">Restaurar foto</button></div></div></article>`; }).join("") : `<div class="note">Nenhum pedido pendente.</div>`}
+  ${done.length ? `<div class="rows">${done.map((r) => `<div class="row"><img class="thumb" src="${evImg(ev(r.event), r.img)}" alt=""><div class="t"><b class="mono">${r.file}</b><span class="small muted">${ev(r.event).name}</span></div><div class="acts">${r.status === "confirmed" ? '<span class="chip c-off">Removida</span>' : '<span class="chip c-ok">Restaurada</span>'}</div></div>`).join("")}</div>` : ""}`;
+}
+
+// Limiar de semelhança: quanto mais alto, menos sósias e mais fotos verdadeiras escondidas.
+function impact(th) {
+  let shown = 0, falsePos = 0, lostTrue = 0;
+  BANDS.forEach((b) => {
+    const visible = Math.max(0, Math.min(1, (b.to - Math.max(th, b.from)) / (b.to - b.from)));
+    shown += b.n * visible; falsePos += b.n * visible * b.notMe; lostTrue += b.n * (1 - visible) * (1 - b.notMe);
+  });
+  return { shown, falsePos, lostTrue };
+}
+function limiar() {
+  const m = impact(S.th);
+  return `<div class="page-head"><div><p class="eyebrow">Reconhecimento facial</p><h1 class="h1">Limiar de semelhança</h1><p class="muted" style="max-width:68ch">Dados de “sou eu / não sou eu” da Noite Acústica. A regra é preferir perder uma foto verdadeira a mostrar a foto de um sósia.</p></div></div>
+  <div class="card chart-card" id="chartCard">
+    <div class="section-head"><div><h2 class="h2">“Não sou eu” por faixa de semelhança</h2><p class="small muted">Porcentagem de resultados que o participante marcou como outra pessoa</p></div><button class="link small" data-a="chartTable">${S.chartTable ? "Ver gráfico" : "Ver como tabela"}</button></div>
+    <div class="legend"><span><i style="background:var(--neon-a)"></i>Mostradas com o limiar atual</span><span><i style="background:#4a4458"></i>Escondidas pelo limiar</span></div>
+    <div id="chartBody">${S.chartTable ? bandsTable() : bandsChart()}</div>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+  <div class="card">
+    <div class="section-head"><h2 class="h2">Limiar: <span class="mono" id="thVal">${S.th.toLocaleString("pt-BR", { minimumFractionDigits: 1 })}%</span></h2><span class="small muted">em produção: 98,0%</span></div>
+    <input type="range" id="th" min="95" max="99.5" step="0.5" value="${S.th}" aria-label="Limiar de semelhança">
+    <div class="impact" id="impact">${impactCards(m)}</div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn primary" data-a="applyTh">Aplicar ${S.th.toLocaleString("pt-BR", { minimumFractionDigits: 1 })}% em produção</button></div>
+  </div>`;
+}
+function impactCards(m) {
+  return `<div><span class="eyebrow">Resultados mostrados</span><b>${int(m.shown)}</b><span class="small muted">de ${int(BANDS.reduce((n, b) => n + b.n, 0))} encontrados</span></div>
+    <div><span class="eyebrow">Sósias mostrados (estimativa)</span><b style="color:${m.falsePos / m.shown > .01 ? "var(--danger)" : "var(--ok)"}">${int(m.falsePos)}</b><span class="small muted">${pct(m.falsePos / Math.max(1, m.shown), 1)} dos mostrados</span></div>
+    <div><span class="eyebrow">Fotos verdadeiras escondidas</span><b>${int(m.lostTrue)}</b><span class="small muted">vendas que deixam de acontecer</span></div>`;
+}
+function bandsChart() {
+  const Wd = 640, Hd = 230, padL = 44, padB = 30, padT = 22, max = .4, iw = Wd - padL - 8, ih = Hd - padB - padT;
+  const bw = iw / BANDS.length, bar = Math.min(72, bw - 18), y = (v) => padT + ih - (v / max) * ih;
+  const xOf = (v) => padL + ((v - 95) / 5) * iw;
+  return `<svg class="chart" viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Porcentagem de não sou eu por faixa: ${BANDS.map((b) => `${b.from} a ${b.to}%: ${pct(b.notMe, 1)}`).join("; ")}">
+    <g class="grid">${[0, .1, .2, .3, .4].map((t) => `<line x1="${padL}" x2="${Wd - 8}" y1="${y(t)}" y2="${y(t)}"/><text x="${padL - 8}" y="${y(t) + 4}" text-anchor="end">${t * 100}%</text>`).join("")}</g>
+    ${BANDS.map((b, i) => {
+      const x = padL + i * bw + (bw - bar) / 2, h = Math.max(2, (b.notMe / max) * ih), top = padT + ih - h, r = Math.min(4, h / 2), shown = b.from >= S.th;
+      return `<rect class="hit" x="${padL + i * bw}" y="${padT}" width="${bw}" height="${ih}" data-i="${i}"/>
+        <path class="${shown ? "shown" : "hidden-b"}" d="M${x},${padT + ih} V${top + r} Q${x},${top} ${x + r},${top} H${x + bar - r} Q${x + bar},${top} ${x + bar},${top + r} V${padT + ih} Z"/>
+        <text class="lbl" x="${x + bar / 2}" y="${top - 6}" text-anchor="middle">${pct(b.notMe, 1)}</text>
+        <text x="${padL + i * bw + bw / 2}" y="${Hd - 10}" text-anchor="middle">${b.from}–${b.to}%</text>`;
+    }).join("")}
+    <line class="thr" x1="${xOf(S.th)}" x2="${xOf(S.th)}" y1="${padT - 8}" y2="${padT + ih}"/><text class="lbl" x="${xOf(S.th) + 6}" y="${padT - 10}">limiar ${S.th.toLocaleString("pt-BR", { minimumFractionDigits: 1 })}%</text>
+  </svg>`;
+}
+function bandsTable() {
+  return `<div class="tbl-wrap"><table><thead><tr><th>Semelhança</th><th class="num">Resultados</th><th class="num">“Não sou eu”</th><th>Com o limiar atual</th></tr></thead><tbody>${BANDS.map((b) => `<tr><td>${b.from}–${b.to}%</td><td class="num">${int(b.n)}</td><td class="num">${pct(b.notMe, 1)}</td><td>${b.from >= S.th ? "Mostrada" : b.to <= S.th ? "Escondida" : "Em parte"}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function financeiro() {
+  const rows = S.events.filter((e) => e.gross), byPh = {};
+  rows.forEach((e) => Object.entries(e.byPhotographer).forEach(([id, v]) => (byPh[id] = (byPh[id] || 0) + v)));
+  const gross = rows.reduce((n, e) => n + e.gross, 0);
+  return `<div class="page-head"><div><p class="eyebrow">Dinheiro</p><h1 class="h1">Financeiro</h1></div><span class="small muted">Split automático no gateway: o eu_tivi não retém o dinheiro dos fotógrafos</span></div>
+  <div class="kpis">
+    ${kpi("Vendas brutas", brl(gross), "todos os eventos")}
+    ${kpi("Comissão eu_tivi", brl(gross * COMMISSION), "20% de cada venda")}
+    ${kpi("Para os fotógrafos", brl(gross * (1 - COMMISSION)), "80%, direto na conta deles")}
+    ${kpi("Ticket médio", brl(ev("acustica").gross / ev("acustica").funnel.buyers), "Noite Acústica")}
+  </div>
+  <div class="card"><h2 class="h2">Por evento</h2><div class="tbl-wrap"><table><thead><tr><th>Evento</th><th class="num">Bruto</th><th class="num">Comissão</th><th class="num">Fotógrafos</th></tr></thead><tbody>
+    ${rows.map((e) => `<tr><td>${e.name}<div class="small muted">${e.date}</div></td><td class="num">${brl(e.gross)}</td><td class="num">${brl(e.gross * COMMISSION)}</td><td class="num">${brl(e.gross * (1 - COMMISSION))}</td></tr>`).join("")}
+    </tbody><tfoot><tr><td>Total</td><td class="num">${brl(gross)}</td><td class="num">${brl(gross * COMMISSION)}</td><td class="num">${brl(gross * (1 - COMMISSION))}</td></tr></tfoot></table></div></div>
+  <div class="card"><h2 class="h2">Por fotógrafo</h2><div class="tbl-wrap"><table><thead><tr><th>Fotógrafo</th><th class="num">Bruto das fotos dele</th><th class="num">Recebe</th></tr></thead><tbody>
+    ${Object.entries(byPh).map(([id, v]) => `<tr><td>${ph(id).name}</td><td class="num">${brl(v)}</td><td class="num">${brl(v * (1 - COMMISSION))}</td></tr>`).join("")}
+    </tbody></table></div><p class="small muted">Nos pacotes, o valor é dividido entre os fotógrafos pela proporção de fotos de cada um no pacote comprado.</p></div>`;
+}
+
+function privacidade() {
+  return `<div class="page-head"><div><p class="eyebrow">LGPD</p><h1 class="h1">Privacidade</h1><p class="muted" style="max-width:66ch">Apagamentos automáticos da retenção e pedidos dos titulares.</p></div></div>
+  <div class="kpis">
+    ${kpi("Cadastros faciais ativos", int(812), "vetores de quem ativou alertas")}
+    ${kpi("A apagar este mês", int(0), "vetores sem uso há 12 meses")}
+    ${kpi("Exclusões de conta", int(3), "últimos 30 dias · todas concluídas")}
+    ${kpi("Selfies guardadas", int(0), "apagadas ao fim de cada busca")}
+  </div>
+  <div class="card"><h2 class="h2">Apagamentos programados</h2><div class="tbl-wrap"><table><thead><tr><th>O quê</th><th>Evento</th><th>Quando</th><th>Situação</th></tr></thead><tbody>
+    <tr><td>Índice facial e fotos não vendidas</td><td>Noite Acústica</td><td>11 fev 2027</td><td><span class="chip c-warn">Em 46 dias</span></td></tr>
+    <tr><td>Índice facial e fotos não vendidas</td><td>Workshop Luz &amp; Sombra</td><td>25 fev 2027</td><td><span class="chip c-warn">Em 60 dias</span></td></tr>
+    <tr><td>Índice facial e fotos não vendidas</td><td>Sarau de Inverno</td><td>19 out 2026</td><td><span class="chip c-ok">Apagado</span></td></tr>
+    <tr><td>Fotos compradas</td><td>Sarau de Inverno</td><td>1 ano após cada compra</td><td><span class="chip c-off">Na conta dos compradores</span></td></tr>
+  </tbody></table></div></div>
+  <div class="card"><h2 class="h2">Aviso no ingresso</h2><div class="rows" style="border:0">${S.events.filter((e) => e.status !== "closed").map((e) => `<div class="row" style="padding-inline:0"><span class="sev ${e.consent ? "info" : "bad"}"></span><div class="t"><b>${e.name}</b><span class="small muted">${e.org}</span></div><div class="acts">${e.consent ? `<span class="ok-i small">${I.check} Confirmado</span>` : `<button class="btn secondary" data-a="goto" data-v="evento:${e.id}">Pendente · abrir</button>`}</div></div>`).join("")}</div></div>`;
+}
+
+// ── Render ─────────────────────────────────────────────────────
+const PAGES = { visao, eventos, evento, novo, fotografos, remocoes, limiar, financeiro, privacidade };
+function render() {
+  $("root").innerHTML = shell(PAGES[S.page]());
+  renderOverlays();
+  bindPage();
+}
+function renderOverlays() {
+  const m = $("demoMenu"); m.hidden = !S.demoOpen;
+  m.innerHTML = S.demoOpen ? DEMO.map(([l], i) => (l === "—" ? "<hr>" : `<button data-a="jump" data-v="${i}">${l}</button>`)).join("") : "";
+  document.querySelector(".demo > button").setAttribute("aria-expanded", S.demoOpen);
+  const md = $("modal"); md.hidden = !S.modal;
+  if (S.modal?.type === "reject") {
+    const p = ph(S.modal.id);
+    md.innerHTML = `<div class="scrim" data-a="closeModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" data-stop="1">
+      <h2 class="h2" id="mt">Recusar ${p.name}?</h2>
+      <label class="field"><span>Motivo (vai no e-mail para o fotógrafo)</span><select id="reason">${["Portfólio sem fotos de evento", "Qualidade técnica abaixo do esperado", "Chave Pix em nome de outra pessoa", "Dados incompletos ou inconsistentes"].map((o) => `<option>${o}</option>`).join("")}</select></label>
+      <div class="acts"><button class="btn secondary" data-a="closeModal">Cancelar</button><button class="btn danger" data-a="reject" data-v="${p.id}">Recusar cadastro</button></div></div></div>`;
+  } else md.innerHTML = "";
+}
+function go(patch) { Object.assign(S, patch, { demoOpen: false }); const run = () => { render(); scrollTo(0, 0); }; if (document.startViewTransition && !reduce) document.startViewTransition(run); else run(); }
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2800); }
+
+function drawQr(cv, seed) {
+  const g = cv.getContext("2d"), n = 25, size = cv.width, m = size / (n + 2), R = rng(seed);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, size, size); g.fillStyle = "#0c0c11";
+  const inF = (x, y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!inF(x, y) && R() < .47) g.fillRect((x + 1) * m, (y + 1) * m, m + .3, m + .3);
+  [[0, 0], [n - 7, 0], [0, n - 7]].forEach(([cx, cy]) => { for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) if (x === 0 || y === 0 || x === 6 || y === 6 || (x > 1 && x < 5 && y > 1 && y < 5)) g.fillRect((cx + x + 1) * m, (cy + y + 1) * m, m + .3, m + .3); });
+}
+function bindPage() {
+  if ($("qr")) drawQr($("qr"), ev().seed * 13 + 5);
+  const card = $("chartCard");
+  if (card && !S.chartTable) {
+    const tip = $("tip");
+    card.querySelectorAll(".hit").forEach((h) => {
+      const show = () => {
+        const b = BANDS[h.dataset.i], r = h.getBoundingClientRect(), c = card.getBoundingClientRect();
+        tip.innerHTML = `${b.from}–${b.to}% · ${pct(b.notMe, 1)} “não sou eu”<br><span style="font-weight:400">${int(b.n)} resultados · ${b.from >= S.th ? "mostrados" : "escondidos"}</span>`;
+        tip.style.left = `${r.left - c.left + r.width / 2}px`; tip.style.top = `${r.top - c.top + 30}px`; tip.hidden = false;
+      };
+      h.addEventListener("mouseenter", show); h.addEventListener("click", show);
+    });
+    card.querySelector("svg").addEventListener("mouseleave", () => (tip.hidden = true));
+  }
+}
+
+// ── Ações ──────────────────────────────────────────────────────
+const DEMO = [
+  ["Visão geral", { page: "visao" }], ["Novo evento", { page: "novo" }], ["Evento à venda", { page: "evento", eventId: "acustica" }],
+  ["Evento sem aviso no ingresso", { page: "evento", eventId: "conf" }], ["Fotógrafos em análise", { page: "fotografos", pTab: "review" }],
+  ["Pedidos de remoção", { page: "remocoes" }], ["Limiar de semelhança", { page: "limiar" }], ["Financeiro", { page: "financeiro" }], ["Privacidade", { page: "privacidade" }],
+  ["—"], ["Reiniciar demonstração", "reset"],
+];
+const A = {
+  demo() { S.demoOpen = !S.demoOpen; renderOverlays(); },
+  jump(i) { const t = DEMO[Number(i)][1]; if (t === "reset") { S = fresh(); go({}); } else go(t); },
+  page: (v) => go({ page: v }),
+  goto(v) { const [page, id] = v.split(":"); go(id ? { page, eventId: id } : { page }); },
+  pTab: (v) => go({ pTab: v }),
+  applicant(v) { S.applicantId = v; render(); },
+  approve(v) { const p = ph(v); p.status = "approved"; p.since = "dez 2026"; S.applicantId = reviewQ()[0]?.id; render(); toast(`${p.name} aprovado. Já pode receber convites.`); },
+  askReject(v) { S.modal = { type: "reject", id: v }; renderOverlays(); $("reason")?.focus(); },
+  reject(v) { const p = ph(v); p.status = "rejected"; p.reason = $("reason").value; S.modal = null; S.applicantId = reviewQ()[0]?.id; render(); toast(`Cadastro de ${p.name} recusado. Ele recebe o motivo por e-mail.`); },
+  closeModal() { S.modal = null; renderOverlays(); },
+  invite(v) { ev().crew[v] = "invited"; render(); toast(`Convite enviado para ${ph(v).name}.`); },
+  consent() { ev().consent = true; render(); toast("Confirmação do aviso no ingresso registrada."); },
+  copy(v) { const ok = () => toast("Link copiado"); try { navigator.clipboard.writeText(v).then(ok, () => toast(v)); } catch { toast(v); } },
+  removal(v, el) { const r = S.removals.find((x) => x.id === v); r.status = el.dataset.r; render(); toast(r.status === "confirmed" ? "Remoção confirmada." : "Foto restaurada na busca."); },
+  chartTable() { S.chartTable = !S.chartTable; render(); },
+  applyTh() { toast(`Limiar de ${S.th.toLocaleString("pt-BR", { minimumFractionDigits: 1 })}% aplicado (simulado).`); },
+  create() {
+    if (!canCreate()) return;
+    const d = S.draft, id = "e" + Date.now().toString(36), [yy, mm, dd] = d.date.split("-");
+    const months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    const code = (d.name.replace(/[^A-Za-zÀ-ú]/g, "").normalize("NFD").replace(/[̀-ͯ]/g, "").slice(0, 5) + dd).toUpperCase();
+    S.events.unshift({ id, name: d.name.trim(), date: `${Number(dd)} ${months[Number(mm) - 1]} ${yy}`, start: d.date, venue: d.venue.trim(), org: d.org.trim(), audience: Number(d.audience), status: "invites", kind: "show", seed: 60 + S.events.length,
+      avulsa: [Number(d.min), Number(d.max)], pacote: Number(d.pacote), window: Number(d.window), code, consent: d.consent, crew: {} });
+    S.draft = fresh().draft;
+    go({ page: "evento", eventId: id }); toast("Evento criado. Agora convide os fotógrafos.");
+  },
+};
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-a]");
+  if (!el || el.disabled) return;
+  if (el.classList.contains("scrim") && e.target.closest("[data-stop]")) return;
+  const fn = A[el.dataset.a]; if (fn) { e.preventDefault(); fn(el.dataset.v, el); }
+  if (S.demoOpen && !e.target.closest(".demo")) { S.demoOpen = false; renderOverlays(); }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.d) {
+    S.draft[t.dataset.d] = t.type === "checkbox" ? t.checked : t.value;
+    $("d-errs").innerHTML = draftErrors().map((m) => `<p class="field err">${m}</p>`).join("");
+    $("d-minor").innerHTML = S.draft.adult ? "" : `<p class="note bad">Eventos com público menor de idade exigem uma decisão específica (LGPD, art. 14) antes de serem aceitos. Por enquanto o eu_tivi só abre eventos 18+.</p>`;
+    $("d-save").disabled = !canCreate();
+  }
+  if (t.id === "th") {
+    S.th = Number(t.value);
+    const label = S.th.toLocaleString("pt-BR", { minimumFractionDigits: 1 });
+    $("thVal").textContent = label + "%"; $("impact").innerHTML = impactCards(impact(S.th));
+    $("chartBody").innerHTML = S.chartTable ? bandsTable() : bandsChart();
+    document.querySelector('[data-a="applyTh"]').textContent = `Aplicar ${label}% em produção`;
+    bindPage();
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && (S.modal || S.demoOpen)) { S.modal = null; S.demoOpen = false; renderOverlays(); } });
+
+// Link direto: #visao, #novo, #evento, #fotografos, #remocoes, #limiar, #financeiro, #privacidade.
+const HASH = { visao: 0, novo: 1, evento: 2, fotografos: 4, remocoes: 5, limiar: 6, financeiro: 7, privacidade: 8 };
+const h = HASH[location.hash.slice(1)];
+if (h !== undefined) Object.assign(S, DEMO[h][1]);
+render();
+})();
+</script>
