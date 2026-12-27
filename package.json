@@ -5,7 +5,8 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "prototype": "turbo run dev --filter=@eu-tivi/web"
   },
   "devDependencies": {
     "turbo": "^2"
