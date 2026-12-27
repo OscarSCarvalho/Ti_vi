@@ -20,6 +20,8 @@ _Atualizado em 2026-12-27._
 
 **Ainda sem commit:** nada (tudo commitado em 2026-12-27).
 
+**Repositório:** https://github.com/OscarSCarvalho/Ti_vi (público), branch `main`.
+
 ## Próximos passos
 
 1. Rodar o spike quando o Oscar disser "pode rodar": `spike:check` → informar chamadas e custo → esperar ok → roteiro do README → tabela de resultados → ok → cleanup → registrar na spec (§5 e §12 item 4).
@@ -45,3 +47,4 @@ _Atualizado em 2026-12-27._
 - **2026-12-27** — Protótipo do participante: 3 variantes da tela de resultados; Oscar escolheu a C (pacote primeiro). Refeito com visual "palco neon" e publicado como link.
 - **2026-12-27** — Protótipo da área do fotógrafo publicado. Decisões: cadastro self-service com aprovação do admin; pacote do evento com preço do eu_tivi, dividido na proporção das fotos de cada fotógrafo; remoção confirmada após 7 dias sem revisão; prazos de repasse dependem do gateway. Spec atualizada; `CLAUDE.md` e `MEMORY.md` criados.
 - **2026-12-27** — Tudo commitado em três commits: ferramentas do spike, protótipo de variantes no Next, documentação e regras.
+- **2026-12-27** — Repositório publicado no GitHub (OscarSCarvalho/Ti_vi, público). Branch local renomeada de `master` para `main`.
