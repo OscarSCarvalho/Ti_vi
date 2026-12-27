@@ -16,10 +16,11 @@ Participantes de shows, eventos e workshops encontram, por uma selfie, as fotos 
 - AWS: use só o perfil `eutivi` (conta 901720458847, `us-east-1`). O perfil `athos-prowler` é de outro projeto.
 - Chaves e segredos ficam fora do seu alcance: não abra `~/.aws/credentials` nem arquivos `*accessKeys*`, e não peça chaves ao usuário.
 - Fotos de pessoas, selfies, `labels.json` e `spikes/rekognition/out/` ficam fora do git. Testes usam só fotos de quem consentiu, ou imagens geradas sem rostos reais.
+- O repositório no GitHub é público. `docs/` e qualquer arquivo de dados (imagens, planilhas, bancos, `data/`, `out/`) ficam só na máquina local, pelo `.gitignore`. Antes de commitar, confira que nada disso entrou.
 
 ## Regras de negócio
 
-Fonte completa: `docs/spec.md`. Números em `packages/shared/src/rules.ts`.
+Fonte completa: `docs/spec.md` (só local, fora do git). Números em `packages/shared/src/rules.ts`.
 
 ### Produto
 

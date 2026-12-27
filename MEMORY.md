@@ -12,13 +12,15 @@ _Atualizado em 2026-12-27._
 - Spec do produto (`docs/spec.md`) com as decisões do fotógrafo.
 - Monorepo: `apps/web` (Next.js 16), `packages/shared` (regras e tipos), `spikes/rekognition`.
 - Spike do Rekognition: script do roteiro, ferramenta de gabarito (`pnpm spike:label`) e checagem (`pnpm spike:check`).
-- Protótipos publicados do participante e do fotógrafo (links abaixo).
+- Protótipos publicados do participante, do fotógrafo e do admin (links abaixo).
 - `CLAUDE.md` com as regras de negócio.
 
 **Bloqueado / esperando o Oscar:**
 - Spike: colocar fotos e selfies em `spikes/rekognition/data/`, marcar o gabarito e ajustar a política IAM no console (regra separada para `CreateCollection`, ver README do spike). Depois dizer "pode rodar".
 
-**Ainda sem commit:** nada (tudo commitado em 2026-12-27).
+**Ainda sem commit:** nada.
+
+**Fora do git (só local):** `docs/` (spec e chaves) e arquivos de dados. A spec continua em `docs/spec.md` no computador; ela existe no histórico do GitHub até o commit 8ec415e.
 
 **Repositório:** https://github.com/OscarSCarvalho/Ti_vi (público), branch `main`.
 
@@ -26,13 +28,14 @@ _Atualizado em 2026-12-27._
 
 1. Rodar o spike quando o Oscar disser "pode rodar": `spike:check` → informar chamadas e custo → esperar ok → roteiro do README → tabela de resultados → ok → cleanup → registrar na spec (§5 e §12 item 4).
 2. Remover o protótipo antigo `/prototype/participante` do Next (os protótipos válidos agora são os links publicados). Aguarda ok.
-3. Possível próximo protótipo: painel do admin (aprovar fotógrafos, criar eventos, convites, moderação).
+3. Oscar confirmar as regras novas propostas no protótipo do admin (ver diário de 2026-12-27) para entrarem na spec.
 4. Pendências fora do código: `docs/spec.md` §12.
 
 ## Protótipos
 
 - Participante (palco neon, variante C "pacote primeiro"): https://claude.ai/artifact/2GVy9w3uDQ2UcVkxXEgcLz
 - Fotógrafo (modo estúdio, computador primeiro): https://claude.ai/artifact/Btr9GLAzjKwQhwkHcjSdk7
+- Admin (console de operação): https://claude.ai/artifact/P5i1mpP9NoZ5fSsLmEKzkR
 - Os dois são privados: para mostrar a alguém, compartilhar pelo menu Share da página.
 
 ## Avisos
@@ -48,3 +51,5 @@ _Atualizado em 2026-12-27._
 - **2026-12-27** — Protótipo da área do fotógrafo publicado. Decisões: cadastro self-service com aprovação do admin; pacote do evento com preço do eu_tivi, dividido na proporção das fotos de cada fotógrafo; remoção confirmada após 7 dias sem revisão; prazos de repasse dependem do gateway. Spec atualizada; `CLAUDE.md` e `MEMORY.md` criados.
 - **2026-12-27** — Tudo commitado em três commits: ferramentas do spike, protótipo de variantes no Next, documentação e regras.
 - **2026-12-27** — Repositório publicado no GitHub (OscarSCarvalho/Ti_vi, público). Branch local renomeada de `master` para `main`.
+- **2026-12-27** — Protótipo do painel do admin publicado: pendências, métricas do piloto, eventos (criar, QR, convites), aprovação de fotógrafos, remoções, limiar de semelhança, financeiro e privacidade. Regras novas propostas, aguardando confirmação: evento só abre para busca com o aviso no ingresso confirmado pelo organizador; pacote do evento custa pelo menos o preço máximo da avulsa; recusa de fotógrafo com motivo enviado por e-mail; limiar inicial de 98%.
+- **2026-12-27** — `docs/` e arquivos de dados (imagens, planilhas, bancos, `data/`, `out/`) passaram para o `.gitignore`; a spec saiu do rastreamento do git e ficou só local.

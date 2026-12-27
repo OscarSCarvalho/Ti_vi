@@ -8,3 +8,33 @@ node_modules/
 # Chaves e credenciais nunca vão para o git
 *accessKeys*.csv
 *credentials*.csv
+
+# Documentação do produto: só local (o repositório é público)
+docs/
+
+# Dados: fotos, selfies, gabaritos, resultados e exportações nunca vão para o git
+data/
+out/
+**/data/
+**/out/
+*.csv
+*.xlsx
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.png
+!apps/web/public/**/*.png
+*.heic
+*.HEIC
+*.cr2
+*.cr3
+*.CR3
+*.nef
+*.arw
+*.dng
