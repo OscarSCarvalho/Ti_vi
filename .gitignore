@@ -4,3 +4,7 @@ node_modules/
 !.env.example
 .DS_Store
 *.tsbuildinfo
+
+# Chaves e credenciais nunca vão para o git
+*accessKeys*.csv
+*credentials*.csv

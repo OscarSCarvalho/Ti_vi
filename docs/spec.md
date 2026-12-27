@@ -1,6 +1,6 @@
 # eu_tivi — Especificação do produto
 
-> Status: aprovada para o piloto · Última revisão: 2026-12-27
+> Status: aprovada para o piloto · Última revisão: 2026-12-27 (cadastro de fotógrafos, pacote do evento, remoção automática, repasses)
 
 ## 1. Visão
 
@@ -13,8 +13,10 @@ O rosto do usuário é a **chave de busca**, não o produto: a foto é encontrad
 | Termo | Significado |
 |---|---|
 | **Participante** | Pessoa que frequenta o evento e usa o app para encontrar suas fotos. |
-| **Fotógrafo** | Profissional credenciado pelo admin para enviar fotos de um evento. |
-| **Admin** | Operador do eu_tivi (no MVP, o fundador). Cria eventos e credencia fotógrafos. |
+| **Fotógrafo** | Profissional que se cadastra, é aprovado pelo admin e, convidado para um evento, aceita e fica credenciado para enviar fotos dele. |
+| **Admin** | Operador do eu_tivi (no MVP, o fundador). Cria eventos, aprova cadastros de fotógrafos e os convida para eventos. |
+| **Convite** | Chamado do admin (em nome do organizador) para um fotógrafo aprovado trabalhar num evento. Aceito, vira credenciamento. |
+| **Pacote do evento** | Compra de "todas as minhas fotos do evento", com fotos de qualquer fotógrafo do evento, por preço único. |
 | **Evento** | Show, workshop etc. com data, local, fotógrafos e uma janela de busca. |
 | **Foto** | Imagem original enviada pelo fotógrafo. Gera uma **prévia** pública com marca d'água. |
 | **Índice do evento** | Vetores faciais de todos os rostos detectados nas fotos de um evento. Temporário. |
@@ -27,8 +29,11 @@ O rosto do usuário é a **chave de busca**, não o produto: a foto é encontrad
 
 - **Prévia grátis, foto em alta paga.** Participante vê prévias com marca d'água; paga para baixar o original.
 - **Venda por foto ou pacote** "todas as minhas fotos do evento".
-- **Preço:** o fotógrafo define dentro de uma faixa fixada pelo admin (ex.: R$ 10–30 por foto; pacote idem).
-- **Comissão:** fixa do eu_tivi (ex.: 20%), com **split automático** no gateway — o dinheiro do fotógrafo vai direto para ele.
+- **Preço da foto avulsa:** cada fotógrafo define o seu, dentro da faixa fixada pelo admin para o evento (ex.: R$ 10–30).
+- **Preço do pacote do evento:** definido pelo eu_tivi (admin) para o evento inteiro, não pelo fotógrafo, porque o pacote mistura fotos de vários fotógrafos (ex.: R$ 59).
+- **Divisão do pacote:** o valor líquido do pacote é dividido entre os fotógrafos na proporção do número de fotos de cada um naquele pacote.
+- **Comissão:** fixa do eu_tivi (ex.: 20%), com **split automático** no gateway. O dinheiro do fotógrafo vai direto para a conta dele; o eu_tivi nunca o retém.
+- **Prazos de repasse:** dependem do gateway escolhido. Os protótipos usam como exemplo Pix no dia seguinte e cartão em 30 dias, a confirmar na escolha do gateway.
 
 ## 4. Fluxos principais
 
@@ -60,23 +65,29 @@ Limite: poucas buscas por evento por conta (ex.: 5/dia).
 
 ### 4.4 Fotógrafo
 
-1. É credenciado pelo admin em um evento; aceita os termos do fotógrafo (licença de exibição e venda ao eu_tivi; responsabilidade por direitos de imagem e pela captação conforme regras do evento).
-2. Envia fotos **em lote pela web**, durante ou após o evento.
-3. Define preço por foto e do pacote, dentro da faixa.
-4. Marca o envio como **concluído** (dispara os alertas).
-5. Revisa pedidos de remoção das suas fotos.
+1. **Cadastro self-service** em 4 etapas: dados (pessoa física ou empresa), trabalho (Instagram/site, especialidades, experiência, **mínimo 3 fotos de amostra**), recebimento (chave Pix em nome próprio ou da empresa) e termos do fotógrafo.
+2. **Análise pelo admin** em até 2 dias úteis: aprova ou recusa. Só fotógrafo aprovado recebe convites.
+3. Recebe **convites** para eventos e aceita ou recusa. Aceito, fica credenciado naquele evento.
+4. Envia fotos **em lote pela web**, durante ou após o evento. Aceita JPG e PNG; RAW e HEIC são recusados com a orientação de exportar em JPG. Fotos sem nenhum rosto detectado não aparecem na busca por selfie.
+5. Define o preço da foto avulsa dentro da faixa do evento. O preço do pacote não é dele (§3).
+6. Marca o envio como **concluído** (dispara os alertas).
+7. Revisa pedidos de remoção das suas fotos (§4.6).
+
+Termos do fotógrafo: ele continua dono das fotos e dos originais; licencia ao eu_tivi a exibição de prévias e a venda só nos eventos em que foi credenciado; recebe 80% de cada venda; responde pelos direitos de imagem e por fotografar conforme as regras do evento; aceita que as fotos fiquem à venda por 60 dias e que pedidos de remoção ocultem a foto na hora.
 
 ### 4.5 Admin
 
-- Cria eventos (nome, data, local, janela de busca, faixa de preço, QR/link).
-- Credencia fotógrafos por evento.
+- Cria eventos (nome, data, local, janela de busca, faixa de preço da foto avulsa, preço do pacote, QR/link).
+- Aprova ou recusa cadastros de fotógrafos.
+- Convida fotógrafos aprovados para eventos.
 - Modera pedidos de remoção.
 - No MVP, tudo manual pelo painel de admin. Painel do organizador fica para a fase 2.
 
 ### 4.6 Remoção
 
 - "Remover esta foto minha" **oculta a foto de todas as buscas imediatamente**.
-- Fotógrafo/admin revisa depois: confirma a remoção ou restaura.
+- Fotógrafo/admin revisa depois: confirma a remoção ou restaura a foto (por exemplo, quando quem pediu não aparece nela).
+- **Sem revisão em 7 dias, a remoção é confirmada automaticamente.** Na dúvida, a privacidade de quem pediu prevalece.
 
 ### 4.7 Exclusão de conta
 
@@ -106,7 +117,7 @@ Self-service. Apaga imediatamente: vetor facial, histórico de buscas, dados de 
 | Sósia vê foto de outra pessoa | Limiar alto; "não sou eu"; prévia com marca d'água. |
 | Invasão de conta revela histórico | Login por código; aviso de novo acesso. |
 | Foto constrangedora | "Remover esta foto minha" oculta na hora. |
-| Fotos de origem duvidosa | Só fotógrafos credenciados, com termos assinados. |
+| Fotos de origem duvidosa | Só fotógrafos aprovados pelo admin e credenciados no evento, com termos aceitos. |
 
 ## 8. Privacidade e LGPD
 
@@ -143,16 +154,16 @@ packages/
 ### Entidades (esboço)
 
 - `users` — participante (e-mail/telefone, 18+ confirmado, consentimentos).
-- `photographers` — perfil, subconta de pagamento, termos aceitos.
-- `events` — dados, janela de busca, faixa de preço, código do QR, status.
-- `event_photographers` — credenciamento.
+- `photographers` — perfil (PF/PJ), portfólio, especialidades, chave Pix/subconta, termos aceitos, status do cadastro (em análise/aprovado/recusado).
+- `events` — dados, janela de busca, faixa de preço da foto avulsa, preço do pacote, código do QR, status.
+- `event_photographers` — convite e credenciamento (convidado/aceito/recusado), preço da foto avulsa do fotógrafo no evento, envio concluído em.
 - `photos` — evento, fotógrafo, chaves S3 (original, prévia), preço, status (visível/oculta/removida).
 - `searches` — usuário, evento, data (sem imagem).
 - `matches` — busca/alerta × foto, semelhança, feedback "sou eu / não sou eu".
 - `face_enrollments` — usuário, ID do rosto no Rekognition, consentimento, último uso.
 - `alerts` — usuário, evento, nº de fotos, canal, enviado em.
-- `orders` / `order_items` — compra, pacote ou fotos, valores, split, status.
-- `removal_requests` — foto, solicitante, status da revisão.
+- `orders` / `order_items` — compra, pacote ou fotos, valores, split por fotógrafo, status.
+- `removal_requests` — foto, solicitante, status da revisão (pendente/confirmada/restaurada), prazo da confirmação automática.
 
 ## 10. Escopo
 
@@ -160,8 +171,8 @@ packages/
 
 - PWA do participante: QR → login → selfie ao vivo → resultados → compra → download.
 - Cadastro facial opcional e alertas por e-mail + notificação web.
-- Painel do fotógrafo: upload em lote, preços, concluir envio, revisar remoções.
-- Painel admin: eventos, credenciamento, moderação.
+- Área do fotógrafo: cadastro com aprovação, convites, upload em lote, preço da foto avulsa, concluir envio, vendas, revisar remoções, recebimentos.
+- Painel admin: eventos, aprovação de fotógrafos, convites, moderação.
 - Remoção de foto e exclusão de conta.
 - Somente português.
 
@@ -191,4 +202,12 @@ packages/
 1. Advogado de LGPD: termos do participante e do fotógrafo, política de privacidade, cláusulas de transferência internacional, texto do consentimento no ingresso.
 2. Fechar evento piloto e fotógrafo parceiro.
 3. Criar contas: AWS, Supabase, Vercel, gateway de pagamento.
-4. Spike técnico: mecânica de alertas no Rekognition (§5) e custo por evento.
+4. Spike técnico: mecânica de alertas no Rekognition (§5) e custo por evento. Script pronto em `spikes/rekognition`; aguarda fotos de teste e o ajuste da política IAM.
+5. Escolher o gateway de pagamento: define taxas, split por subconta e os prazos reais de repasse (§3).
+
+## 13. Protótipos
+
+Navegáveis, com dados fictícios, publicados como links privados do claude.ai:
+
+- **Participante** (visual "palco neon", variante C "pacote primeiro" escolhida): https://claude.ai/artifact/2GVy9w3uDQ2UcVkxXEgcLz
+- **Fotógrafo** (modo estúdio, computador primeiro): https://claude.ai/artifact/Btr9GLAzjKwQhwkHcjSdk7

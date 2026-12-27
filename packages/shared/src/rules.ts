@@ -28,6 +28,12 @@ export const PREVIEW_MAX_PX = 1200;
 /** Comissão do eu_tivi sobre cada venda (§3). */
 export const PLATFORM_COMMISSION_RATE = 0.2;
 
+/** Pedido de remoção sem revisão do fotógrafo/admin é confirmado após esse prazo (§4.6). */
+export const REMOVAL_AUTO_CONFIRM_DAYS = 7;
+
+/** Amostras mínimas de portfólio no cadastro do fotógrafo (§4.4). */
+export const MIN_PORTFOLIO_SAMPLES = 3;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function clampSearchWindowDays(days: number = SEARCH_WINDOW_DAYS_DEFAULT): number {
