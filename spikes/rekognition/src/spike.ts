@@ -2,7 +2,7 @@
 // Descartável — não é código de produção.
 
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
@@ -19,13 +19,13 @@ import {
   SearchUsersCommand,
 } from "@aws-sdk/client-rekognition";
 import type { BoundingBox } from "@aws-sdk/client-rekognition";
+import { OUT, labelsPath, listImages, photosDir, readJson, selfiesDir, writeJson } from "./data.ts";
+import type { Labels } from "./data.ts";
 
 const REGION = process.env.AWS_REGION ?? "us-east-1";
 const PROFILE = process.env.AWS_PROFILE ?? "eutivi";
 const PREFIX = "eutivi-spike";
 const USERS_COLLECTION = `${PREFIX}-users`;
-const DATA = path.resolve(import.meta.dirname, "../data");
-const OUT = path.resolve(import.meta.dirname, "../out");
 
 /** Mantém o envio por bytes abaixo do limite de 5 MB do Rekognition. */
 const MAX_SIDE_PX = 3000;
@@ -70,19 +70,6 @@ function errorName(error: unknown): string {
   return error instanceof Error ? error.name : "";
 }
 
-async function readJson<T>(file: string): Promise<T> {
-  return JSON.parse(await readFile(file, "utf8")) as T;
-}
-
-async function writeJson(file: string, value: unknown): Promise<void> {
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify(value, null, 2));
-}
-
-async function listImages(dir: string): Promise<string[]> {
-  return (await readdir(dir)).filter((f) => /\.(jpe?g|png)$/i.test(f)).sort();
-}
-
 /** Aplica a orientação EXIF e reduz; as caixas do Rekognition passam a valer para este buffer. */
 async function loadImage(file: string): Promise<Buffer> {
   return sharp(file)
@@ -93,7 +80,7 @@ async function loadImage(file: string): Promise<Buffer> {
 }
 
 async function selfieFile(person: string): Promise<string> {
-  const dir = path.join(DATA, "selfies");
+  const dir = selfiesDir();
   const file = (await listImages(dir)).find((f) => path.parse(f).name === person);
   if (!file) throw new Error(`Selfie não encontrada: ${dir}/${person}.jpg`);
   return path.join(dir, file);
@@ -133,7 +120,7 @@ function toMatches(best: Map<string, number>): Match[] {
 async function indexEvent(eventId: string): Promise<void> {
   if (existsSync(indexPath(eventId))) throw new Error(`Evento já indexado. Rode "cleanup ${eventId}" antes.`);
   const collectionId = eventCollection(eventId);
-  const dir = path.join(DATA, eventId, "photos");
+  const dir = photosDir(eventId);
   const files = await listImages(dir);
   await ensureCollection(collectionId);
 
@@ -235,7 +222,7 @@ async function cropFace(image: Buffer, box: BoundingBox): Promise<Buffer> {
  */
 async function alerts(eventId: string, method: AlertMethod): Promise<void> {
   const index = await readJson<EventIndex>(indexPath(eventId));
-  const dir = path.join(DATA, eventId, "photos");
+  const dir = photosDir(eventId);
   const byUser = new Map<string, Map<string, number>>();
   const record = (userId: string | undefined, file: string, similarity: number | undefined) => {
     if (!userId) return;
@@ -309,7 +296,7 @@ async function alerts(eventId: string, method: AlertMethod): Promise<void> {
 
 /** Precisão e revocação por limiar, comparando com data/<evento>/labels.json. */
 async function evaluate(eventId: string): Promise<void> {
-  const labels = await readJson<Record<string, string[]>>(path.join(DATA, eventId, "labels.json"));
+  const labels = await readJson<Labels>(labelsPath(eventId));
   const sources: Record<string, Record<string, Match[]>> = {};
 
   const searches: Record<string, Match[]> = {};

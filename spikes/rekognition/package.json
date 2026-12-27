@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "spike": "node src/spike.ts",
+    "spike:label": "node src/label.ts",
+    "spike:check": "node src/check.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

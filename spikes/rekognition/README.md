@@ -23,18 +23,27 @@ Fora do escopo: prova de vida (Face Liveness). O spike usa selfies comuns; a sel
   ```json
   {
     "Version": "2012-10-17",
-    "Statement": [{
-      "Effect": "Allow",
-      "Action": [
-        "rekognition:CreateCollection", "rekognition:DeleteCollection",
-        "rekognition:IndexFaces", "rekognition:DeleteFaces",
-        "rekognition:SearchFacesByImage", "rekognition:SearchUsers", "rekognition:SearchUsersByImage",
-        "rekognition:CreateUser", "rekognition:AssociateFaces"
-      ],
-      "Resource": "arn:aws:rekognition:us-east-1:*:collection/eutivi-spike-*"
-    }]
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": [
+          "rekognition:DeleteCollection",
+          "rekognition:IndexFaces", "rekognition:DeleteFaces",
+          "rekognition:SearchFacesByImage", "rekognition:SearchUsers", "rekognition:SearchUsersByImage",
+          "rekognition:CreateUser", "rekognition:AssociateFaces"
+        ],
+        "Resource": "arn:aws:rekognition:us-east-1:*:collection/eutivi-spike-*"
+      },
+      {
+        "Effect": "Allow",
+        "Action": "rekognition:CreateCollection",
+        "Resource": "*",
+        "Condition": { "StringEquals": { "aws:RequestedRegion": "us-east-1" } }
+      }
+    ]
   }
   ```
+  `CreateCollection` fica numa regra própria porque não aceita restrição por ARN de coleção; a condição de região limita o alcance.
 
 ## Dados
 
@@ -51,13 +60,30 @@ data/
 
 `labels.json`:
 ```json
-{ "oscar": ["IMG_0012.jpg", "IMG_0040.jpg"], "ana": ["IMG_0040.jpg"] }
+{ "oscar": ["IMG_0012.jpg", "IMG_0040.jpg"], "ana": [] }
 ```
+
+### Montar o gabarito
+
+```sh
+pnpm spike:label teste      # abre em http://127.0.0.1:5178 (--port para trocar)
+```
+
+Mostra uma foto por vez com um botão por pessoa de `data/selfies` (teclas 1–9 marcam, ←/→ navegam). Cada marcação grava `labels.json` na hora; "Próxima" conta a foto como revisada em `data/teste/.labels-progress.json`, e ao reabrir a ferramenta continua da primeira foto não revisada. O servidor só escuta em 127.0.0.1: nenhuma foto sai da máquina.
+
+### Conferir os dados (não chama a AWS)
+
+```sh
+pnpm spike:check teste
+```
+
+Mostra o total de fotos e aponta arquivo em formato não aceito, pessoa no gabarito sem selfie, selfie sem gabarito e foto citada que não existe. Sai com erro se houver problema.
 
 ## Roteiro
 
 ```sh
 cd spikes/rekognition
+pnpm spike:check teste                      # precisa terminar em "Tudo certo."
 pnpm spike index-event teste                # indexa as fotos
 pnpm spike search teste oscar               # repita para cada pessoa do labels.json
 pnpm spike enroll oscar                     # cadastra cada pessoa para alertas
